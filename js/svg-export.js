@@ -83,6 +83,12 @@
             t += `<tspan x="${n(lx)}" y="${n(y)}">${esc(line) || ' '}</tspan>`;
           });
           g += t + '</text>';
+        } else if (el.type === 'logo' && api.logoSrc && api.logoSrc(el) !== 'avalon') {
+          // logo propio de la asociación: va como imagen incrustada
+          const src = api.logoSrc(el);
+          if (!src) return;
+          const w = el.w, h = w / api.imgAspect(el);
+          g += `<g opacity="${n(el.op)}"${shadow(el.shadow, Math.min(w, h) * 0.12)}><image x="${n(-w / 2)}" y="${n(-h / 2)}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="none" ${href(src)}/></g>`;
         } else if (el.type === 'logo') {
           const w = el.w, h = el.w / (window.AVALON_LOGO_RATIO || 1.58);
           const doc = new DOMParser().parseFromString(window.AVALON_LOGO_SVG.split('__COLOR__').join(el.color), 'image/svg+xml');

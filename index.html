@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carteles Club Avalon</title>
-<meta name="claude:search" content="Editor de carteles (A3, A4, A2, A5 o A6) para el Club Avalon de Castellón. Eliges un fondo temático de rol, dados, juegos de mesa o wargames (o subes una imagen), escribes título y fechas, añades textos, formas, logos, imágenes y códigos QR que se mueven y giran con el ratón y exportas en PNG o PDF listo para imprimir.">
+<meta name="claude:search" content="Editor de carteles (A3, A4, A2, A5 o A6) para el Club Avalon de Castellón y otras asociaciones, con su logo, colores y códigos QR. Eliges un fondo temático de rol, dados, juegos de mesa o wargames (o subes una imagen), escribes título y fechas, añades textos, formas, logos, imágenes y códigos QR que se mueven y giran con el ratón y exportas en PNG o PDF listo para imprimir.">
 <link rel="icon" type="image/png" href="assets/icono/favicon.png">
 <script src="js/fonts.js"></script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-mark">⚔</span> Carteles <b>Club Avalon</b></div>
+  <div class="brand"><span class="brand-mark">⚔</span> Carteles <b id="brandName">Club Avalon</b></div>
   <div class="actions">
     <button id="btnNew" title="Empezar un cartel nuevo">Nuevo</button>
     <button id="btnOpen" title="Abrir un diseño guardado (.avalon.json)">Abrir</button>
@@ -32,6 +32,21 @@
 <main class="layout">
   <!-- Panel izquierdo: página y fondo -->
   <aside class="panel left">
+    <section>
+      <h3>Asociación</h3>
+      <div class="row">
+        <select id="profSel" title="Asociación del cartel: nombre, dirección, enlaces, colores y logo"></select>
+        <button id="profEdit" title="Editar los datos de la asociación">✎ Editar</button>
+      </div>
+      <div class="grid3">
+        <button id="profNew" title="Crear otra asociación">＋ Nueva</button>
+        <button id="profImport" title="Cargar una asociación desde un archivo .asociacion.json">Importar</button>
+        <button id="profExport" title="Guardar la asociación en un archivo para usarla en otro ordenador">Exportar</button>
+      </div>
+      <input type="file" id="fileProf" accept=".json,application/json" hidden>
+      <input type="file" id="fileLogo" accept="image/*,.svg" hidden>
+    </section>
+
     <section>
       <h3>Página</h3>
       <label class="lbl">Tamaño de papel</label>
@@ -162,10 +177,34 @@
       <div class="grid2">
         <button id="addText">✎ Texto</button>
         <button id="addImage">🖼 Imagen</button>
-        <button id="addLogo">🐉 Logo Avalon</button>
+        <button id="addLogo">🐉 Logo</button>
         <button id="addBanner">▬ Cinta / recuadro</button>
-        <button id="addQr" title="Código QR con la ubicación del club en Google Maps">▦ QR Cómo llegar</button>
-        <button id="addQrIg" title="Código QR al Instagram del club">▦ QR Instagram</button>
+        <button id="addQr" title="Código QR con la ubicación en Google Maps">▦ QR Cómo llegar</button>
+        <button id="addQrIg" title="Código QR al Instagram de la asociación">▦ QR Instagram</button>
+        <button id="addQrAll" title="Añade de una vez los QR de la asociación (mapa, Instagram y web activa) que falten">▦ QR de la asociación</button>
+        <button id="addQrGen" title="Crear un QR con cualquier enlace, texto, teléfono, WhatsApp, correo, Wi-Fi o evento">▦ QR a medida…</button>
+      </div>
+      <div id="qrGen" class="qrgen hidden">
+        <div class="row">
+          <label class="grow">Tipo de código QR
+            <select id="qgType">
+              <option value="url">Enlace web</option>
+              <option value="text">Texto libre</option>
+              <option value="wa">WhatsApp</option>
+              <option value="tel">Teléfono</option>
+              <option value="mail">Correo electrónico</option>
+              <option value="wifi">Wi-Fi (contraseña)</option>
+              <option value="event">Evento (agenda del móvil)</option>
+            </select>
+          </label>
+        </div>
+        <div id="qgFields" class="qg-fields"></div>
+        <label class="grow">Texto bajo el QR (opcional)<input type="text" id="qgLabel" spellcheck="false"></label>
+        <p class="hint" id="qgStatus"></p>
+        <div class="grid2">
+          <button id="qgAdd" class="primary">＋ Añadir al cartel</button>
+          <button id="qgClose">Cerrar</button>
+        </div>
       </div>
       <input type="file" id="fileImg" accept="image/*" hidden multiple>
       <label class="lbl">Formas</label>
@@ -264,18 +303,23 @@
 
       <div id="pImage">
         <div id="qrBox">
-          <label class="lbl">Enlace del código QR</label>
+          <label class="lbl">Contenido del código QR (enlace o texto)</label>
           <input type="text" id="qUrl" spellcheck="false">
           <div class="grid2">
             <button id="qMap">📍 Ubicación</button>
             <button id="qIg">Instagram</button>
-            <button id="qWeb" title="clubavalon.es (en mantenimiento)">🌐 Web</button>
+            <button id="qWeb">🌐 Web</button>
           </div>
           <div class="row">
             <label>Color <input type="color" id="qColor"></label>
             <label>Fondo <input type="color" id="qBg"></label>
           </div>
           <p class="hint">Se lee con la cámara del móvil y abre el enlace. Déjalo de al menos 25 mm de ancho para que se lea bien impreso.</p>
+        </div>
+        <div id="logoBox">
+          <button id="btnLogoChange" class="wide" title="Usar otro logotipo (PNG, JPG, WebP o SVG) en este cartel">🔄 Cambiar logotipo…</button>
+          <button id="btnLogoReset" class="wide hidden">Volver al logo de la asociación</button>
+          <div class="row checks" id="lTintRow"><label><input type="checkbox" id="lTint"> Pintar el logo de un solo color</label></div>
         </div>
         <div class="row" id="logoColorRow">
           <label class="lbl">Color del logo</label>
@@ -319,6 +363,48 @@
     </section>
   </aside>
 </main>
+
+<div id="profDlg" class="modal hidden">
+  <div class="dlg" role="dialog" aria-labelledby="pdTitle">
+    <h3 id="pdTitle">Datos de la asociación</h3>
+    <div class="dlg-top">
+      <div class="logo-pick">
+        <div id="pdLogoPrev" class="logo-prev"></div>
+        <button id="pdLogoBtn">📁 Cambiar logo…</button>
+        <button id="pdLogoDel" class="linkish">Quitar logo</button>
+      </div>
+      <div class="dlg-fields">
+        <label class="grow">Nombre<input type="text" id="pdName" placeholder="Asociación Los Dados Rojos"></label>
+        <label class="grow">Dirección corta (sale en el cartel)<input type="text" id="pdPlace" placeholder="C/ Mayor, 1 · Ciudad"></label>
+        <label class="grow">Frase de invitación<input type="text" id="pdInvite" placeholder="¡Ven a probar! Entrada libre y gratuita"></label>
+      </div>
+    </div>
+    <label class="grow">Enlace de Google Maps (para el QR «Cómo llegar»)<input type="text" id="pdMap" placeholder="https://maps.app.goo.gl/…" spellcheck="false"></label>
+    <div class="row">
+      <label class="grow">Instagram (@usuario)<input type="text" id="pdIg" placeholder="@asociacion" spellcheck="false"></label>
+      <label class="grow">Enlace de Instagram<input type="text" id="pdIgUrl" placeholder="https://www.instagram.com/…" spellcheck="false"></label>
+    </div>
+    <div class="row">
+      <label class="grow">Web (enlace)<input type="text" id="pdWeb" placeholder="https://…" spellcheck="false"></label>
+      <label class="grow">Texto de la web en el cartel<input type="text" id="pdWebText" spellcheck="false"></label>
+    </div>
+    <div class="row checks"><label><input type="checkbox" id="pdWebOn"> Mostrar la web en el cartel (desactívalo si está en obras)</label></div>
+    <div class="row wrap">
+      <label>Color principal <input type="color" id="pdPrimary"></label>
+      <label>Acento <input type="color" id="pdAccent"></label>
+      <label>Título <input type="color" id="pdTitleColor"></label>
+      <label class="grow">Fuente del título<select id="pdFont"></select></label>
+    </div>
+    <p class="hint">Al guardar, el cartel cambia a estos datos: se sustituyen nombre, dirección, Instagram y web en los textos, los enlaces de los QR y los colores de la marca. Todo se guarda en este navegador; usa «Exportar» para llevarlo a otro ordenador.</p>
+    <div class="dlg-foot">
+      <button id="pdDelete" class="danger">Eliminar</button>
+      <button id="pdReset" title="Volver a los datos originales del Club Avalon">Restablecer Avalon</button>
+      <span class="grow"></span>
+      <button id="pdCancel">Cancelar</button>
+      <button id="pdSave" class="primary">Guardar y aplicar</button>
+    </div>
+  </div>
+</div>
 
 <div id="toast" class="toast hidden"></div>
 <div id="busy" class="busy hidden"><div>Generando…</div><button id="busyCancel" class="hidden">Cancelar</button></div>

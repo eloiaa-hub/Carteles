@@ -974,16 +974,18 @@
     ctx.restore();
   }
 
-  // 8. Rojo Avalon (corporativo)
+  // 8. Colores del club (corporativo): color principal de la asociación + marca de agua del logo
   themes.push({
-    id: 'avalon', name: 'Rojo Avalon', cat: 'Club',
+    id: 'avalon', name: 'Colores del club', cat: 'Club',
     draw(ctx, W, H, seed, opts) {
       const r = rng(seed);
       const u = Math.min(W, H);
+      const m = (c, k) => c.map(v => Math.round(v * k));
+      const c0 = hex2rgb((opts && opts.primary) || '#af1b11');
       const pals = [
-        [[175, 27, 17], [45, 5, 4], [255, 210, 120]],
-        [[40, 40, 46], [8, 8, 10], [175, 27, 17]],
-        [[120, 18, 12], [20, 3, 2], [240, 200, 130]]
+        [c0, m(c0, 0.26), [255, 210, 120]],
+        [[40, 40, 46], [8, 8, 10], c0],
+        [m(c0, 0.69), m(c0, 0.115), [240, 200, 130]]
       ];
       const P = pals[seed % pals.length];
       const g = ctx.createRadialGradient(W * 0.5, H * 0.35, 0, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.65);

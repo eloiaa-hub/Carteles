@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manual · Carteles Club Avalon</title>
-<meta name="claude:search" content="Manual de uso en español del editor de carteles del Club Avalon de Castellón. Explica cómo elegir tamaño de papel, fondo temático o imagen propia, editar título y fechas, añadir textos, logos, imágenes y códigos QR, y exportar a PNG o PDF.">
+<meta name="claude:search" content="Manual de uso en español del editor de carteles del Club Avalon de Castellón (y de otras asociaciones). Explica cómo crear el perfil de una asociación con su logo y enlaces, cómo elegir tamaño de papel, fondo temático o imagen propia, editar título y fechas, añadir textos, logos, imágenes y códigos QR, y exportar a PNG o PDF.">
 <link rel="icon" type="image/png" href="assets/icono/favicon.png">
 <script src="js/fonts.js"></script>
 <style>
@@ -46,23 +46,41 @@ html { scroll-padding-top: 60px; }
 </div></header>
 
 <nav><div class="in">
-  <a href="#rapido">En 5 pasos</a><a href="#pagina">Página y tamaño</a><a href="#fondo">Fondo</a><a href="#textos">Textos</a>
+  <a href="#rapido">En 5 pasos</a><a href="#asociacion">Asociaciones</a><a href="#pagina">Página y tamaño</a><a href="#fondo">Fondo</a><a href="#textos">Textos</a>
   <a href="#fuentes">Fuentes propias</a><a href="#imagenes">Imágenes y logo</a><a href="#formas">Formas</a><a href="#qr">QR y redes</a><a href="#mover">Mover y ordenar</a><a href="#zoom">Zoom</a>
   <a href="#exportar">Guardar y exportar</a><a href="#escritorio">Icono en el escritorio</a><a href="#svg">Exportar SVG</a><a href="#atajos">Atajos</a><a href="#problemas">Problemas</a>
 </div></nav>
 
 <main>
 <img class="shot" src="assets/manual-captura.jpg" alt="Editor de carteles: panel de página y fondo a la izquierda, cartel en el centro y panel de elementos a la derecha">
-<p class="cap">Izquierda: página y fondo. Centro: el cartel. Derecha: añadir elementos, lista de elementos y propiedades del seleccionado.</p>
+<p class="cap">Izquierda: asociación, página y fondo. Centro: el cartel. Derecha: añadir elementos, lista de elementos y propiedades del seleccionado.</p>
 
 <h2 id="rapido">Un cartel en 5 pasos</h2>
 <ol class="steps">
   <li><b>Abre el programa.</b> Doble clic en <code>index.html</code>. Funciona sin internet y sin instalar nada (Chrome, Edge o Firefox).</li>
   <li><b>Elige el tamaño</b> en «Página» (A3 viene por defecto) y si lo quieres vertical u horizontal.</li>
   <li><b>Elige un fondo</b> pulsando una de las miniaturas. Pulsa «🎲 Otra variante» hasta que te guste.</li>
-  <li><b>Cambia los textos:</b> haz doble clic en el título y escribe; repite con las fechas. Ya vienen la dirección y el Instagram del club.</li>
+  <li><b>Cambia los textos:</b> haz doble clic en el título y escribe; repite con las fechas. Ya vienen la dirección y el Instagram del club (o de la asociación que elijas arriba a la izquierda).</li>
   <li><b>Exporta</b> con «Exportar PDF» para la imprenta, o «Exportar PNG» para redes y WhatsApp.</li>
 </ol>
+
+<h2 id="asociacion">Asociaciones: el Club Avalon y otras</h2>
+<p>El programa viene preparado para el <b>Club Avalon</b>, pero sirve para cualquier asociación. Arriba a la izquierda, en «Asociación», eliges para quién es el cartel. Cada asociación guarda:</p>
+<ul>
+  <li><b>Nombre</b>, <b>dirección corta</b> y <b>frase de invitación</b> (el pie del cartel: «¡Ven a probar!…»).</li>
+  <li><b>Enlace de Google Maps</b> (para el QR «Cómo llegar»), <b>Instagram</b> (al escribir el @ se rellena su enlace) y <b>web</b>, con la casilla «Mostrar la web en el cartel» para dejarla preparada pero oculta mientras esté en obras.</li>
+  <li><b>Colores</b>: principal (recuadro de las fechas, fondo «Colores del club», formas y cintas nuevas), acento (bordes y web) y color del título, más la <b>fuente del título</b>.</li>
+  <li><b>Logo</b>: una imagen PNG, JPG, WebP o un SVG. Si la imagen tiene fondo transparente, mejor.</li>
+</ul>
+<table>
+  <tr><th>Botón</th><th>Qué hace</th></tr>
+  <tr><td><b>✎ Editar</b></td><td>Abre los datos de la asociación del cartel. «Guardar y aplicar» los guarda y actualiza el cartel. En el Club Avalon, «Restablecer Avalon» vuelve a los datos originales.</td></tr>
+  <tr><td><b>＋ Nueva</b></td><td>Crea otra asociación desde cero (solo el nombre es obligatorio).</td></tr>
+  <tr><td><b>Exportar</b></td><td>Guarda la asociación (con su logo y su fuente) en un archivo <code>.asociacion.json</code>.</td></tr>
+  <tr><td><b>Importar</b></td><td>Carga un archivo <code>.asociacion.json</code> que te hayan pasado y la aplica al cartel.</td></tr>
+</table>
+<p>Al <b>cambiar de asociación</b> no se pierde lo que has escrito: el programa sustituye el nombre, la dirección, el @ de Instagram y la web en los textos, cambia los enlaces de los QR y pasa los colores de la marca a los de la nueva asociación. Si a la nueva le falta un dato (por ejemplo, no tiene Instagram), esa línea se quita del pie y su QR se oculta.</p>
+<div class="tip">Las asociaciones se guardan en este navegador. Para llevarlas a otro ordenador (o pasárselas a otra asociación), usa «Exportar» e «Importar». Los diseños guardados con «Guardar» también llevan dentro su asociación: al abrirlos en otro ordenador, la asociación se añade sola a la lista.</div>
 
 <h2 id="pagina">Página y tamaño</h2>
 <div class="scroll"><table>
@@ -88,7 +106,7 @@ html { scroll-padding-top: 60px; }
   <li><b>Juegos de mesa</b>: tablero de losetas hexagonales, meeples, cartas y dados sobre madera.</li>
   <li><b>Wargames: mapa táctico</b>: mapa topográfico con rejilla hexagonal, fichas de unidades y flechas.</li>
   <li><b>Mapa antiguo</b>: pergamino con costas, montañas, rosa de los vientos y ruta.</li>
-  <li><b>Bosque encantado</b>, <b>Mazmorra</b> (muro de piedra con antorchas), <b>Rojo Avalon</b> (con el dragón del logo como marca de agua) y <b>Degradado liso</b> (eliges los dos colores).</li>
+  <li><b>Bosque encantado</b>, <b>Mazmorra</b> (muro de piedra con antorchas), <b>Colores del club</b> (con el color principal de la asociación y su logo como marca de agua; en el Club Avalon, el rojo y el dragón) y <b>Degradado liso</b> (eliges los dos colores).</li>
 </ul>
 <p>«🎲 Otra variante» (o pulsar otra vez la miniatura activa) genera una versión distinta del mismo tema.</p>
 <h3>Imagen propia</h3>
@@ -147,7 +165,9 @@ html { scroll-padding-top: 60px; }
 
 <h2 id="imagenes">Imágenes y logo</h2>
 <p>«🖼 Imagen» añade una o varias imágenes (fotos de partidas, logos de patrocinadores, portadas de juegos…). También puedes <b>arrastrarlas</b> sobre el cartel o <b>pegarlas</b> con <kbd>Ctrl</kbd>+<kbd>V</kbd>. Cada imagen tiene opacidad, sombra, esquinas redondeadas y borde, y se puede cambiar por otra con «Cambiar imagen…».</p>
-<p>«🐉 Logo Avalon» añade otra copia del logo. El logo se puede poner en rojo del club, blanco, negro, dorado, granate o cualquier color.</p>
+<p>«🐉 Logo» añade otra copia del logo de la asociación. El logo del Club Avalon se puede poner en rojo del club, blanco, negro, dorado, granate o cualquier color.</p>
+<p><b>Cambiar el logotipo por otro</b>: selecciona el logo en el cartel y pulsa «🔄 Cambiar logotipo…». Elige una imagen (PNG, JPG, WebP) o un SVG. El cambio vale para este cartel (y para la marca de agua del fondo «Colores del club»); con «Volver al logo…» recuperas el de la asociación. Para que el logo nuevo se use siempre, cámbialo en «✎ Editar» de la asociación.</p>
+<p>Un logo propio sale con sus colores. Si marcas «Pintar el logo de un solo color», se convierte en una silueta del color que elijas (blanco sobre fondos oscuros, por ejemplo). Si la asociación aún no tiene logo, en pantalla verás un recuadro «TU LOGO» que no sale al exportar.</p>
 
 <h2 id="formas">Formas</h2>
 <p>En «Añadir → Formas» tienes seis botones: <b>▬ rectángulo</b>, <b>● círculo</b>, <b>★ estrella</b>, <b>⬢ hexágono</b>, <b>▲ triángulo</b> y <b>◆ rombo</b>. Las formas nuevas se colocan <b>detrás de los textos</b>, así sirven de fondo para destacar un texto (por ejemplo, un rectángulo negro semitransparente detrás del pie). Si quieres una forma delante, usa «▲ Delante».</p>
@@ -164,10 +184,24 @@ html { scroll-padding-top: 60px; }
 
 <h2 id="qr">Códigos QR, mapa y redes</h2>
 <ul>
-  <li><b>▦ QR Cómo llegar</b>: un QR que abre la ubicación del club en Google Maps (C/ Obispo Salinas, 21, Castellón), con el texto «Cómo llegar». Va en la esquina inferior derecha.</li>
-  <li><b>▦ QR Instagram</b>: un QR al Instagram <b>@asociacionclubavalon</b>, en la esquina inferior izquierda.</li>
-  <li>Con un QR seleccionado puedes cambiar su enlace: escribe cualquier dirección o usa los botones «📍 Ubicación», «Instagram» o «🌐 Web» (clubavalon.es, para cuando la web vuelva a funcionar). También puedes cambiar el color del QR y el de su fondo.</li>
+  <li><b>▦ QR Cómo llegar</b>: un QR que abre la ubicación de la asociación en Google Maps (en el Club Avalon, C/ Obispo Salinas, 21, Castellón), con el texto «Cómo llegar». Va en la esquina inferior derecha.</li>
+  <li><b>▦ QR Instagram</b>: un QR al Instagram de la asociación (<b>@asociacionclubavalon</b> en el Club Avalon), en la esquina inferior izquierda.</li>
+  <li><b>▦ QR de la asociación</b>: añade de una vez los QR que falten (mapa, Instagram y la web si está activa), cada uno con su texto debajo.</li>
+  <li>Con un QR seleccionado puedes cambiar su contenido: escribe cualquier dirección o texto, o usa los botones «📍 Ubicación», «Instagram» o «🌐 Web» de la asociación. También puedes cambiar el color del QR y el de su fondo.</li>
 </ul>
+<h3>QR a medida</h3>
+<p>«▦ QR a medida…» abre un pequeño formulario para crear el código que quieras. Rellenas los datos, compruebas el texto que irá debajo (se propone uno solo) y pulsas «＋ Añadir al cartel». El QR aparece en el centro del cartel para que lo coloques.</p>
+<table>
+  <tr><th>Tipo</th><th>Qué pasa al leerlo con el móvil</th></tr>
+  <tr><td>Enlace web</td><td>Abre la página (si no escribes <code>https://</code>, se añade solo).</td></tr>
+  <tr><td>Texto libre</td><td>Muestra el texto.</td></tr>
+  <tr><td>WhatsApp</td><td>Abre un chat con ese número y, si quieres, con un mensaje ya escrito. Pon el prefijo del país (+34).</td></tr>
+  <tr><td>Teléfono</td><td>Ofrece llamar a ese número.</td></tr>
+  <tr><td>Correo electrónico</td><td>Abre un correo nuevo a esa dirección, con asunto si lo pones.</td></tr>
+  <tr><td>Wi-Fi</td><td>Conecta el móvil a la red sin escribir la contraseña (útil en el local durante las jornadas).</td></tr>
+  <tr><td>Evento</td><td>Ofrece guardar las jornadas en la agenda del móvil, con fecha, hora y lugar. El nombre y el lugar se proponen solos.</td></tr>
+</table>
+<p>Cuanto más largo es el contenido, más denso es el código: si el formulario avisa de que es denso, déjalo de 35 mm o más.</p>
 <div class="tip">Para que el QR se lea bien impreso, déjalo de <b>25 mm de ancho o más</b> (en tamaño real) y con buen contraste: oscuro sobre fondo claro. Pruébalo con la cámara del móvil antes de imprimir.</div>
 
 <h2 id="mover">Mover, escalar, girar y ordenar</h2>
