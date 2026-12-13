@@ -6,6 +6,17 @@ CÓMO USARLO
   Abre «index.html» con doble clic (Chrome, Edge o Firefox). No necesita
   internet ni instalar nada. Las tipografías y el logo ya van dentro.
 
+ASOCIACIÓN (arriba a la izquierda)
+  · Viene con el Club Avalon, pero puedes crear otras con «＋ Nueva»:
+    nombre, dirección, frase de invitación, enlace de Google Maps,
+    Instagram, web (activa u oculta), colores, fuente del título y logo.
+  · «✎ Editar» cambia los datos; «Exportar» / «Importar» pasan una
+    asociación a otro ordenador en un archivo .asociacion.json.
+  · Al cambiar de asociación se actualizan los textos, los QR y los colores
+    del cartel sin perder lo que has escrito.
+  · Logo: selecciona el logo del cartel y pulsa «Cambiar logotipo…»
+    (PNG, JPG, WebP o SVG). Puede pintarse de un solo color.
+
 PÁGINA
   · Tamaño: A3 (principal), A2, A4, A5 o A6. Todos tienen la misma
     proporción, así que el mismo diseño sirve para cualquier tamaño: al
@@ -18,7 +29,7 @@ PÁGINA
 FONDO
   · Temático: 9 fondos generados por el programa (Reino de fantasía, Dados de
     rol, Juegos de mesa, Wargames, Mapa antiguo, Bosque encantado, Mazmorra,
-    Rojo Avalon y Degradado). «Otra variante» crea una versión distinta;
+    Colores del club y Degradado). «Otra variante» crea una versión distinta;
     pulsar otra vez sobre el tema activo también cambia la variante.
   · Imagen propia: carga cualquier foto o ilustración (o arrástrala encima).
   · ✨ IA: escribe una descripción (o elige una sugerencia) y genera un fondo
@@ -28,11 +39,14 @@ FONDO
   · Oscurecer, viñeta y tinte de color ayudan a que el texto se lea bien.
 
 ELEMENTOS
-  · Texto, Imagen, Logo Avalon (cambia de color: rojo, blanco, negro, dorado)
+  · Texto, Imagen, Logo (el de Avalon cambia de color: rojo, blanco, negro, dorado)
     Cinta/recuadro (texto con fondo de color, p. ej. «¡ENTRADA LIBRE!») y
     QR «Cómo llegar» (ubicación del club en Google Maps) y QR Instagram
     (@asociacionclubavalon). El enlace del QR se puede cambiar; también hay
     un botón «Web» para clubavalon.es.
+  · «QR de la asociación» añade de una vez los QR que falten (mapa,
+    Instagram y web activa). «QR a medida…» crea QR de cualquier enlace,
+    texto, WhatsApp, teléfono, correo, Wi-Fi o evento para la agenda.
   · El texto «clubavalon.es» ya está preparado al pie, pero oculto mientras
     la web esté en mantenimiento: actívalo con el ojo 👁 en «Elementos». Déjalo de 25 mm o más (tamaño real) para que se lea bien.
   · Formas: rectángulo (esquinas redondeadas), círculo, estrella, hexágono,

@@ -27,11 +27,32 @@
     ['Georgia', 'Georgia'],
     ['Arial', 'Arial']
   ];
-  const MAP_URL = 'https://maps.app.goo.gl/Vxo4bGQi6XzNyhRT9'; // Club Avalon, C/ Obispo Salinas 21, Castellón
-  const IG_URL = 'https://www.instagram.com/asociacionclubavalon/';
-  const IG_HANDLE = '@asociacionclubavalon';
-  const WEB_URL = 'https://clubavalon.es/'; // web en mantenimiento (dic 2026): el texto de la web empieza oculto
+  // ---------- asociaciones ----------
+  // Cada cartel lleva el perfil de su asociación (nombre, dirección, enlaces, colores, fuente y logo).
+  // Club Avalon viene de serie y es el perfil por defecto; se pueden crear otros y exportarlos.
+  const AVALON_PROFILE = Object.freeze({
+    id: 'avalon',
+    name: 'Club Avalon',
+    place: 'C/ Obispo Salinas, 21 · Castellón',
+    invite: '¡Ven a probar! Entrada libre y gratuita',
+    mapUrl: 'https://maps.app.goo.gl/Vxo4bGQi6XzNyhRT9',
+    igHandle: '@asociacionclubavalon',
+    igUrl: 'https://www.instagram.com/asociacionclubavalon/',
+    webUrl: 'https://clubavalon.es/',
+    webText: 'clubavalon.es',
+    webActive: false, // web en mantenimiento (dic 2026): el texto de la web empieza oculto
+    primary: '#af1b11',
+    accent: '#e8c675',
+    titleColor: '#f3c969',
+    titleFont: 'Splash',
+    logo: null // null = logo de Avalon incluido (SVG recoloreable)
+  });
+  const PROFILE_FIELDS = Object.keys(AVALON_PROFILE);
+  const PROFILE_STORE = 'carteles-asociaciones-v1';
+  const PROFILE_CURRENT = 'carteles-asociacion-actual';
   const LOGO_SWATCHES = ['#af1b11', '#ffffff', '#111111', '#e8c675', '#5a0d08'];
+  function prof() { return (state && state.profile) || AVALON_PROFILE; }
+  const isAvalonLogo = p => (p || prof()).id === 'avalon' && !(p || prof()).logoAsset;
 
   const $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -45,6 +66,7 @@
   const logoCache = new Map(); // color -> HTMLImageElement
   let history = [], future = [];
   let lastSnap = '';
+  let exporting = false;     // true mientras se genera un archivo (no se dibujan ayudas de pantalla)
 
   function page() { return PAGE[state.orientation]; }
   // Tamaño real del papel en mm, según formato y orientación
@@ -73,7 +95,7 @@
     }, o);
   }
   function logoEl(o) {
-    return Object.assign({ id: uid(), type: 'logo', role: null, x: 0.5, y: 0.2, w: 110, rot: 0, hidden: false, color: '#ffffff', op: 1, shadow: 0.6, rad: 0, border: '#ffffff', borderW: 0 }, o);
+    return Object.assign({ id: uid(), type: 'logo', role: null, x: 0.5, y: 0.2, w: 110, rot: 0, hidden: false, color: '#ffffff', tint: false, op: 1, shadow: 0.6, rad: 0, border: '#ffffff', borderW: 0 }, o);
   }
   function imageEl(o) {
     return Object.assign({ id: uid(), type: 'image', role: null, x: 0.5, y: 0.5, w: 80, rot: 0, hidden: false, asset: null, op: 1, shadow: 0.4, rad: 0, border: '#ffffff', borderW: 0 }, o);
@@ -129,7 +151,7 @@
   }
 
   function qrEl(o) {
-    return Object.assign({ id: uid(), type: 'qr', role: null, x: 0.86, y: 0.86, w: 30, rot: 0, hidden: false, url: MAP_URL, color: '#111111', bg: '#ffffff', op: 1, shadow: 0.4, rad: 1.5, border: '#e8c675', borderW: 0 }, o);
+    return Object.assign({ id: uid(), type: 'qr', role: null, x: 0.86, y: 0.86, w: 30, rot: 0, hidden: false, url: prof().mapUrl || prof().webUrl || 'https://', color: '#111111', bg: '#ffffff', op: 1, shadow: 0.4, rad: 1.5, border: '#e8c675', borderW: 0 }, o);
   }
 
   // Matriz del QR (se calcula sin internet con js/qrcode.js, licencia MIT)
@@ -168,19 +190,25 @@
     if (el.borderW > 0) { roundRectPath(ctx, -w / 2, -w / 2, w, w, r); ctx.lineWidth = el.borderW * PT_MM * w / el.w; ctx.strokeStyle = el.border; ctx.stroke(); }
   }
 
-  function defaultState() {
+  function profileInfoText(p) {
+    const lines = [p.invite, [p.name, p.place].filter(Boolean).join(' · '), p.igHandle ? 'Instagram: ' + p.igHandle : ''];
+    return lines.filter(Boolean).join('\n');
+  }
+  function defaultState(profile) {
+    const p = Object.assign({}, profile || (state && state.profile) || startProfile());
     const s = {
+      profile: p,
       orientation: 'portrait',
       paper: DEFAULT_PAPER,
       layout: 'clasico',
-      bg: { mode: 'theme', theme: 'fantasia', seed: 2, asset: null, fit: 'cover', blur: 0, dark: 0.15, vig: 0.3, tint: '#af1b11', tintA: 0, c1: '#3a0a08', c2: '#0b0b10' },
+      bg: { mode: 'theme', theme: 'fantasia', seed: 2, asset: null, fit: 'cover', blur: 0, dark: 0.15, vig: 0.3, tint: p.primary, tintA: 0, c1: '#3a0a08', c2: '#0b0b10' },
       elements: [
         logoEl({ role: 'logo' }),
-        textEl({ role: 'title', text: 'JORNADAS DE\nPUERTAS ABIERTAS', font: 'Splash', size: 44, color: '#f3c969', stroke: '#3a0603', strokeW: 1.6, shadow: 0.8, line: 1.05, spacing: 0.02 }),
+        textEl({ role: 'title', text: 'JORNADAS DE\nPUERTAS ABIERTAS', font: p.titleFont || 'Splash', size: 44, color: p.titleColor, stroke: '#3a0603', strokeW: 1.6, shadow: 0.8, line: 1.05, spacing: 0.02 }),
         textEl({ role: 'subtitle', text: 'Rol · Juegos de mesa · Wargames', font: 'Cinzel', size: 17, bold: true, color: '#ffffff', shadow: 0.9 }),
-        textEl({ role: 'dates', text: 'SÁBADO 16 Y DOMINGO 17 DE ENERO\nde 10:00 a 20:00 h', font: 'Cinzel', size: 18, bold: true, color: '#ffffff', box: '#af1b11', boxA: 0.88, boxPad: 5, boxRad: 2, boxBorder: '#e8c675', boxBorderW: 1.2, shadow: 0.3, line: 1.3 }),
-        textEl({ role: 'info', text: '¡Ven a probar! Entrada libre y gratuita\nClub Avalon · C/ Obispo Salinas, 21 · Castellón\nInstagram: ' + IG_HANDLE, font: 'Oswald', size: 16, color: '#ffffff', shadow: 0.9, line: 1.25 }),
-        textEl({ role: 'web', hidden: true, text: 'clubavalon.es', font: 'Oswald', size: 14, bold: true, color: '#e8c675', shadow: 0.9, spacing: 0.04 })
+        textEl({ role: 'dates', text: 'SÁBADO 16 Y DOMINGO 17 DE ENERO\nde 10:00 a 20:00 h', font: 'Cinzel', size: 18, bold: true, color: '#ffffff', box: p.primary, boxA: 0.88, boxPad: 5, boxRad: 2, boxBorder: p.accent, boxBorderW: 1.2, shadow: 0.3, line: 1.3 }),
+        textEl({ role: 'info', text: profileInfoText(p), font: 'Oswald', size: 16, color: '#ffffff', shadow: 0.9, line: 1.25 }),
+        textEl({ role: 'web', hidden: !(p.webActive && (p.webText || p.webUrl)), text: p.webText || webLabel(p.webUrl), font: 'Oswald', size: 14, bold: true, color: p.accent, shadow: 0.9, spacing: 0.04 })
       ]
     };
     applyLayoutTo(s, 'clasico');
@@ -250,8 +278,49 @@
     }
     return img.complete && img.naturalWidth ? img : null;
   }
+  // Logo de la asociación: el de Avalon (SVG incluido, se recolorea) o uno propio (imagen o SVG importado).
+  // Un logo propio se dibuja con sus colores, o «pintado» de un solo color si el elemento lo pide (silueta).
+  const tintCache = new Map();
+  function tintedImg(img, color, key) {
+    const k = key + '|' + color;
+    let c = tintCache.get(k);
+    if (!c) {
+      const s = Math.min(1, 1500 / Math.max(img.naturalWidth, img.naturalHeight));
+      c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0, c.width, c.height);
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+      tintCache.set(k, c);
+    }
+    return c;
+  }
+  // Devuelve lo que hay que dibujar para un logo (imagen o canvas) o null si aún no está listo / no hay logo
+  function logoImage(color, tint) {
+    const p = prof();
+    if (p.logoAsset) {
+      const img = getAssetImg(p.logoAsset);
+      if (!img) return null;
+      return tint ? tintedImg(img, color, p.logoAsset) : img;
+    }
+    if (p.id !== 'avalon') return null; // asociación sin logo todavía
+    return getLogoImg(color);
+  }
+  // Para el SVG: 'avalon' (logo vectorial incluido), un dataURL con el logo propio, o null si no hay logo
+  function logoSrc(el) {
+    if (isAvalonLogo()) return 'avalon';
+    const img = logoImage(el.color, el.tint);
+    if (!img) return null;
+    return el.tint ? img.toDataURL('image/png') : assets[prof().logoAsset];
+  }
+  function watermarkImg() { return logoImage('#000000', true); }
+  function logoRatio() {
+    const p = prof();
+    if (p.logoAsset) { const img = getAssetImg(p.logoAsset); return img ? img.naturalWidth / img.naturalHeight : 1.58; }
+    return window.AVALON_LOGO_RATIO || 1.58;
+  }
   function imgAspect(el) {
-    if (el.type === 'logo') return window.AVALON_LOGO_RATIO || 1.58;
+    if (el.type === 'logo') return logoRatio();
     if (el.type === 'qr') return 1;
     const img = getAssetImg(el.asset);
     return img ? img.naturalWidth / img.naturalHeight : (el._ar || 1);
@@ -285,7 +354,7 @@
         ctx.drawImage(img, dx, dy, dw, dh);
       }
     } else {
-      window.Backgrounds.draw(ctx, W, H, bg.theme, bg.seed, { watermark: getLogoImg('#000000'), color1: bg.c1, color2: bg.c2 });
+      window.Backgrounds.draw(ctx, W, H, bg.theme, bg.seed, { watermark: watermarkImg(), color1: bg.c1, color2: bg.c2, primary: prof().primary, accent: prof().accent });
     }
     if (bg.tintA > 0) { ctx.fillStyle = hexA(bg.tint, bg.tintA); ctx.fillRect(0, 0, W, H); }
     if (bg.dark > 0) { ctx.fillStyle = `rgba(0,0,0,${bg.dark})`; ctx.fillRect(0, 0, W, H); }
@@ -389,9 +458,17 @@
       ctx.globalAlpha = el.op;
       drawQr(ctx, el, w);
     } else {
-      const img = el.type === 'logo' ? getLogoImg(el.color) : getAssetImg(el.asset);
+      const img = el.type === 'logo' ? logoImage(el.color, isAvalonLogo() || el.tint) : getAssetImg(el.asset);
       const w = el.w * ppm, ar = imgAspect(el), h = w / ar;
       el._hmm = h / ppm; el._wmm = el.w;
+      if (!img && el.type === 'logo' && !prof().logoAsset && !exporting) {
+        // hueco para el logo de una asociación que aún no lo tiene (no sale al exportar)
+        ctx.save(); ctx.setLineDash([w * 0.04, w * 0.03]); ctx.lineWidth = Math.max(1, w * 0.01);
+        ctx.strokeStyle = 'rgba(255,255,255,.7)'; roundRectPath(ctx, -w / 2, -h / 2, w, h, w * 0.04); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `600 ${Math.round(h * 0.16)}px system-ui, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('TU LOGO', 0, 0);
+        ctx.restore();
+      }
       if (img) {
         ctx.globalAlpha = el.op;
         const r = (el.rad || 0) * ppm;
@@ -495,7 +572,7 @@
   function renderPreview() {
     if (!state) return;
     const W = canvas.width, H = canvas.height;
-    const key = JSON.stringify([state.bg, W, H, state.bg.mode === 'image' ? !!getAssetImg(state.bg.asset) : state.bg.mode === 'ai' ? !!getAssetImg(state.bg.aiAsset) : !!getLogoImg('#000000')]);
+    const key = JSON.stringify([state.bg, W, H, state.bg.mode === 'image' ? !!getAssetImg(state.bg.asset) : state.bg.mode === 'ai' ? !!getAssetImg(state.bg.aiAsset) : !!watermarkImg(), prof().primary, prof().accent, prof().logoAsset || '']);
     if (key !== bgKey) {
       bgCache = document.createElement('canvas');
       bgCache.width = W; bgCache.height = H;
@@ -634,10 +711,16 @@
 
   // ---------- capas ----------
   function elName(el) {
-    if (el.type === 'logo') return 'Logo Avalon';
+    if (el.type === 'logo') return 'Logo ' + (prof().name || '');
     if (el.type === 'image') return 'Imagen';
     if (el.type === 'shape') return 'Forma: ' + (el.shape === 'polygon' ? ({ 3: 'Triángulo', 4: 'Rombo', 6: 'Hexágono' }[el.sides] || `Polígono de ${el.sides} lados`) : SHAPE_NAMES[el.shape]);
-    if (el.type === 'qr') return el.url === MAP_URL ? 'QR Cómo llegar' : /instagram/i.test(el.url) ? 'QR Instagram' : el.url === WEB_URL ? 'QR Web' : 'Código QR';
+    if (el.type === 'qr') {
+      const p = prof();
+      if (el.url && el.url === p.mapUrl) return 'QR Cómo llegar';
+      if (el.url && el.url === p.igUrl) return 'QR Instagram';
+      if (el.url && el.url === p.webUrl) return 'QR Web';
+      return 'QR ' + qrKindName(el.url);
+    }
     const t = el.text.replace(/\s+/g, ' ').trim();
     return t.length > 28 ? t.slice(0, 28) + '…' : (t || '(texto vacío)');
   }
@@ -667,7 +750,8 @@
   const FONT_STORE = 'avalon-fuentes-v1';
   let customFonts = {};
   const folderFonts = new Set(); // fuentes que vienen de la carpeta «fuentes» del programa
-  function buildFontSelect() {
+  function buildFontSelect(sel) {
+    const fontSel = sel || $('tFont');
     const cur = fontSel.value;
     fontSel.innerHTML = '';
     const g1 = document.createElement('optgroup'); g1.label = 'Incluidas';
@@ -681,7 +765,7 @@
       fontSel.appendChild(g);
     });
     // una fuente usada por un texto pero que no está disponible
-    const el = selected();
+    const el = sel ? null : selected();
     if (el && el.type === 'text' && ![...fontSel.options].some(o => o.value === el.font)) {
       const o = document.createElement('option'); o.value = el.font; o.textContent = el.font + ' (no disponible)'; fontSel.appendChild(o);
     }
@@ -779,7 +863,17 @@
       $('logoColorRow').classList.toggle('hidden', el.type !== 'logo');
       $('iRadBox').classList.toggle('hidden', el.type === 'shape' && el.shape !== 'rect');
       $('btnReplaceImg').classList.toggle('hidden', el.type !== 'image');
-      if (el.type === 'logo') setVal('logoColor', el.color);
+      $('logoBox').classList.toggle('hidden', el.type !== 'logo');
+      if (el.type === 'logo') {
+        const own = !isAvalonLogo();
+        setVal('logoColor', el.color); setVal('lTint', el.tint);
+        $('lTintRow').classList.toggle('hidden', !own || !prof().logoAsset);
+        $('logoColorRow').classList.toggle('hidden', own && !el.tint);
+        const lp = libProfile(prof().id);
+        $('btnLogoReset').classList.toggle('hidden', (prof().logoAsset || null) === (lp && lp.logo ? 'logo-' + strHash(lp.logo) : null));
+        $('btnLogoReset').textContent = prof().id === 'avalon' && !(lp && lp.logo) ? 'Volver al logo de Avalon' : 'Volver al logo de la asociación';
+        $('btnLogoChange').textContent = prof().logoAsset || prof().id === 'avalon' ? '🔄 Cambiar logotipo…' : '📁 Poner el logotipo…';
+      }
       $('qrBox').classList.toggle('hidden', el.type !== 'qr');
       if (el.type === 'qr') { if (document.activeElement !== $('qUrl')) setVal('qUrl', el.url); setVal('qColor', el.color); setVal('qBg', el.bg); }
       setVal('iOp', el.op); $('iOpV').textContent = Math.round(el.op * 100) + '%';
@@ -828,7 +922,9 @@
     el.rot = r; fillProps(); requestRender(); commit();
   }));
   document.querySelectorAll('#shapeBtns button').forEach(b => b.addEventListener('click', () => {
-    const el = shapeEl(Object.assign({}, SHAPE_PRESETS[b.dataset.s]));
+    const pre = Object.assign({}, SHAPE_PRESETS[b.dataset.s]);
+    pre.fill = { '#af1b11': prof().primary, '#e8c675': prof().accent }[pre.fill] || pre.fill; // colores de la asociación
+    const el = shapeEl(pre);
     // las formas nuevas van detrás de los textos para servir de fondo
     const firstText = state.elements.findIndex(e => e.type === 'text');
     state.elements.splice(firstText < 0 ? state.elements.length : firstText, 0, el);
@@ -871,28 +967,443 @@
     $('tText').focus(); $('tText').select();
   });
   $('addBanner').addEventListener('click', () => {
-    const el = textEl({ text: '¡ENTRADA LIBRE!', font: 'Oswald', size: 24, bold: true, color: '#ffffff', box: '#af1b11', boxA: 0.95, boxPad: 3, boxRad: 1, boxBorder: '#e8c675', boxBorderW: 0, w: 90, y: 0.75, rot: -4, shadow: 0.5, spacing: 0.05 });
+    const el = textEl({ text: '¡ENTRADA LIBRE!', font: 'Oswald', size: 24, bold: true, color: '#ffffff', box: prof().primary, boxA: 0.95, boxPad: 3, boxRad: 1, boxBorder: prof().accent, boxBorderW: 0, w: 90, y: 0.75, rot: -4, shadow: 0.5, spacing: 0.05 });
     state.elements.push(el); select(el.id); commit();
   });
-  // El QR del mapa va en la esquina inferior derecha y el de Instagram en la izquierda
-  function addQr(url, label, msg, left) {
+  // ---------- códigos QR ----------
+  // El QR del mapa va en la esquina inferior derecha, el de Instagram en la izquierda y el resto en el centro
+  function addQr(url, label, msg, pos) {
     const P = page();
-    const q = qrEl({ url, x: left ? 24 / P.w : 1 - 24 / P.w, y: 1 - 30 / P.h, w: 30 });
-    const t = textEl({ text: label, font: 'Oswald', size: 10, bold: true, color: '#ffffff', w: 44, x: q.x, y: q.y + 19.5 / P.h, shadow: 0.8 });
-    state.elements.push(q, t);
+    let x = pos === 'left' ? 24 / P.w : 1 - 24 / P.w, y = 1 - 30 / P.h;
+    if (pos === 'above') y = 1 - 80 / P.h; // encima del QR del mapa (esquina derecha)
+    if (pos === 'center') {
+      // los QR a medida salen en el centro; si ya hay uno ahí, se desplazan para no taparse
+      x = 0.5; y = 0.5;
+      while (state.elements.some(e => e.type === 'qr' && Math.abs(e.x - x) < 0.01 && Math.abs(e.y - y) < 0.01)) { x += 12 / P.w; y += 12 / P.h; }
+    }
+    const q = qrEl({ url, x, y, w: 30 });
+    state.elements.push(q);
+    if (label) state.elements.push(textEl({ text: label, font: 'Oswald', size: 10, bold: true, color: '#ffffff', w: 44, x: q.x, y: q.y + 19.5 / P.h, shadow: 0.8 }));
     select(q.id); commit();
-    toast(msg);
+    if (msg) toast(msg);
+    return q;
   }
-  $('addQr').addEventListener('click', () => addQr(MAP_URL, 'Cómo llegar', 'QR con la ubicación del club añadido. Pruébalo con la cámara del móvil.'));
-  $('addQrIg').addEventListener('click', () => addQr(IG_URL, IG_HANDLE, 'QR al Instagram del club añadido.', true));
-  const setQrUrl = u => { const el = selected(); if (el && el.type === 'qr') { el.url = u; fillProps(); requestRender(); commit(); } };
-  $('qMap').addEventListener('click', () => setQrUrl(MAP_URL));
-  $('qIg').addEventListener('click', () => setQrUrl(IG_URL));
-  $('qWeb').addEventListener('click', () => setQrUrl(WEB_URL));
+  $('addQr').addEventListener('click', () => addQr(prof().mapUrl, 'Cómo llegar', 'QR con la ubicación añadido. Pruébalo con la cámara del móvil.'));
+  $('addQrIg').addEventListener('click', () => addQr(prof().igUrl, prof().igHandle || 'Instagram', 'QR al Instagram añadido.', 'left'));
+  // Añade de una vez los QR de la asociación que falten en el cartel
+  $('addQrAll').addEventListener('click', () => {
+    const p = prof(), have = new Set(state.elements.filter(e => e.type === 'qr' && !e.hidden).map(e => e.url));
+    const list = [];
+    if (p.mapUrl) list.push([p.mapUrl, 'Cómo llegar', 'right']);
+    if (p.igUrl) list.push([p.igUrl, p.igHandle || 'Instagram', 'left']);
+    if (p.webUrl && p.webActive) list.push([p.webUrl, p.webText || webLabel(p.webUrl), 'above']);
+    const todo = list.filter(([u]) => !have.has(u));
+    if (!list.length) { toast('Esta asociación no tiene enlaces. Añádelos en ✎ Asociación o usa «QR a medida».'); return; }
+    if (!todo.length) { toast('Los QR de la asociación ya están en el cartel'); return; }
+    todo.forEach(([u, l, pos]) => addQr(u, l, '', pos));
+    toast(todo.length === 1 ? 'Añadido 1 código QR' : `Añadidos ${todo.length} códigos QR`);
+  });
+  const setQrUrl = u => { const el = selected(); if (el && el.type === 'qr' && u) { el.url = u; fillProps(); renderLayers(); requestRender(); commit(); } };
+  $('qMap').addEventListener('click', () => setQrUrl(prof().mapUrl));
+  $('qIg').addEventListener('click', () => setQrUrl(prof().igUrl));
+  $('qWeb').addEventListener('click', () => setQrUrl(prof().webUrl));
+
+  // Generador de QR a medida: enlaces, texto, teléfono, WhatsApp, correo, Wi-Fi o evento de calendario
+  const qrEsc = x => String(x || '').replace(/([\;,:"])/g, '\\$1');
+  const icsEsc = x => String(x || '').replace(/([\;,])/g, '\\$1').replace(/\n/g, '\\n');
+  const icsDate = v => v ? v.replace(/[-:]/g, '').slice(0, 13) + '00' : '';
+  const QR_TYPES = {
+    url: {
+      name: 'Enlace web', fields: [['u', 'Dirección web', 'https://…']],
+      make: v => { let u = v.u.trim(); if (!u) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return u; },
+      label: v => webLabel(v.u.trim())
+    },
+    text: { name: 'Texto libre', fields: [['t', 'Texto', 'Lo que se verá al leer el código', 'area']], make: v => v.t.trim(), label: () => '' },
+    tel: {
+      name: 'Teléfono', fields: [['n', 'Número de teléfono', '+34 600 000 000']],
+      make: v => { const d = v.n.replace(/[^\d+]/g, ''); return d ? 'tel:' + d : ''; }, label: v => 'Llámanos: ' + v.n.trim()
+    },
+    wa: {
+      name: 'WhatsApp', fields: [['n', 'Número (con prefijo de país)', '+34 600 000 000'], ['m', 'Mensaje inicial (opcional)', 'Hola, quiero información de las jornadas']],
+      make: v => { const d = v.n.replace(/\D/g, ''); return d ? 'https://wa.me/' + d + (v.m.trim() ? '?text=' + encodeURIComponent(v.m.trim()) : '') : ''; },
+      label: () => 'WhatsApp'
+    },
+    mail: {
+      name: 'Correo electrónico', fields: [['e', 'Correo', 'info@asociacion.es'], ['s', 'Asunto (opcional)', 'Inscripción']],
+      make: v => v.e.trim() ? 'mailto:' + v.e.trim() + (v.s.trim() ? '?subject=' + encodeURIComponent(v.s.trim()) : '') : '',
+      label: v => v.e.trim()
+    },
+    wifi: {
+      name: 'Wi-Fi (contraseña)', fields: [['s', 'Nombre de la red (SSID)', ''], ['p', 'Contraseña', ''], ['k', 'Seguridad', '', ['WPA', 'WEP', 'nopass']]],
+      make: v => v.s.trim() ? `WIFI:T:${v.k};S:${qrEsc(v.s.trim())};${v.k !== 'nopass' ? 'P:' + qrEsc(v.p) + ';' : ''};` : '',
+      label: v => 'Wi-Fi: ' + v.s.trim()
+    },
+    event: {
+      name: 'Evento (agenda del móvil)', fields: [['t', 'Nombre del evento', ''], ['a', 'Empieza', '', 'datetime-local'], ['b', 'Termina', '', 'datetime-local'], ['l', 'Lugar', '']],
+      make: v => (v.t.trim() && v.a) ? ['BEGIN:VEVENT', 'SUMMARY:' + icsEsc(v.t.trim()), 'DTSTART:' + icsDate(v.a), v.b ? 'DTEND:' + icsDate(v.b) : '', v.l.trim() ? 'LOCATION:' + icsEsc(v.l.trim()) : '', 'END:VEVENT'].filter(Boolean).join('\n') : '',
+      label: () => 'Guárdalo en tu agenda'
+    }
+  };
+  function qrKindName(u) {
+    u = u || '';
+    if (/^WIFI:/i.test(u)) return 'Wi-Fi';
+    if (/^tel:/i.test(u)) return 'Teléfono';
+    if (/^mailto:/i.test(u)) return 'Correo';
+    if (/wa\.me\//i.test(u)) return 'WhatsApp';
+    if (/^BEGIN:VEVENT/i.test(u)) return 'Evento';
+    if (/instagram\.com/i.test(u)) return 'Instagram';
+    if (/^https?:/i.test(u)) return webLabel(u).split('/')[0];
+    return 'Texto';
+  }
+  function qrDefaults(type) {
+    const p = prof(), title = (state.elements.find(e => e.role === 'title') || { text: '' }).text.replace(/\s+/g, ' ').trim();
+    if (type === 'event') return { t: title ? title.charAt(0) + title.slice(1).toLowerCase() + (p.name ? ' · ' + p.name : '') : p.name, l: [p.name, p.place].filter(Boolean).join(', ') };
+    if (type === 'url') return { u: p.webUrl || '' };
+    return {};
+  }
+  let qgLabelAuto = true;
+  function buildQrForm() {
+    const t = QR_TYPES[$('qgType').value], box = $('qgFields'), def = qrDefaults($('qgType').value);
+    box.innerHTML = '';
+    t.fields.forEach(([k, label, ph, kind]) => {
+      const l = document.createElement('label'); l.className = 'grow'; l.textContent = label;
+      let inp;
+      if (Array.isArray(kind)) {
+        inp = document.createElement('select');
+        kind.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o === 'nopass' ? 'Sin contraseña' : o; inp.appendChild(op); });
+      } else if (kind === 'area') { inp = document.createElement('textarea'); inp.rows = 3; }
+      else { inp = document.createElement('input'); inp.type = kind || 'text'; inp.spellcheck = false; }
+      inp.dataset.k = k; if (ph) inp.placeholder = ph;
+      if (def[k]) inp.value = def[k];
+      inp.addEventListener('input', updateQrForm); inp.addEventListener('change', updateQrForm);
+      l.appendChild(inp); box.appendChild(l);
+    });
+    qgLabelAuto = true;
+    updateQrForm();
+  }
+  function qrFormValues() {
+    const v = {};
+    $('qgFields').querySelectorAll('[data-k]').forEach(i => { v[i.dataset.k] = i.value; });
+    return v;
+  }
+  function updateQrForm() {
+    const t = QR_TYPES[$('qgType').value], v = qrFormValues(), data = t.make(v);
+    if (qgLabelAuto) $('qgLabel').value = data ? t.label(v) : '';
+    const m = data ? qrMatrix(data) : null;
+    $('qgAdd').disabled = !m;
+    $('qgStatus').textContent = !data ? 'Rellena los datos para crear el código.' : m ? `Listo: código de ${m.n} × ${m.n} cuadros.` + (m.n > 57 ? ' Es denso: déjalo de 35 mm o más.' : '') : 'Demasiado texto para un QR: acórtalo.';
+  }
+  $('qgLabel').addEventListener('input', () => { qgLabelAuto = false; });
+  $('qgType').addEventListener('change', buildQrForm);
+  $('addQrGen').addEventListener('click', () => {
+    const box = $('qrGen'), show = box.classList.contains('hidden');
+    box.classList.toggle('hidden', !show);
+    $('addQrGen').classList.toggle('on', show);
+    if (show) { buildQrForm(); const f = $('qgFields').querySelector('input,textarea'); if (f) f.focus(); }
+  });
+  $('qgAdd').addEventListener('click', () => {
+    const t = QR_TYPES[$('qgType').value], data = t.make(qrFormValues());
+    if (!data || !qrMatrix(data)) return;
+    const n = qrMatrix(data).n;
+    const q = addQr(data, $('qgLabel').value.trim(), 'Código QR añadido. Muévelo donde quieras y pruébalo con el móvil.', 'center');
+    if (n > 57) { q.w = 36; requestRender(); commit(); }
+  });
+  $('qgClose').addEventListener('click', () => { $('qrGen').classList.add('hidden'); $('addQrGen').classList.remove('on'); });
+
   $('addLogo').addEventListener('click', () => {
-    const el = logoEl({ w: 60, y: 0.5, color: '#af1b11' });
+    const el = logoEl({ w: 60, y: 0.5, color: prof().primary });
     state.elements.push(el); select(el.id); commit();
   });
+  // ---------- asociaciones: biblioteca de perfiles ----------
+  // En la biblioteca (localStorage) el logo va como dataURL; en el cartel va como un recurso más (logoAsset)
+  function webLabel(u) { return String(u || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, ''); }
+  function strHash(str) { let h = 5381; for (let i = 0; i < str.length; i += Math.ceil(str.length / 4000) || 1) h = (h * 33 + str.charCodeAt(i)) >>> 0; return h.toString(36) + str.length.toString(36); }
+  function loadLibrary() {
+    try { const a = JSON.parse(localStorage.getItem(PROFILE_STORE) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && typeof x.name === 'string') : []; }
+    catch (e) { return []; }
+  }
+  let library = loadLibrary();
+  function saveLibrary() {
+    try { localStorage.setItem(PROFILE_STORE, JSON.stringify(library)); return true; }
+    catch (e) { toast('No cabe en la memoria del navegador (¿logo muy pesado?). Usa «Exportar» para no perder la asociación.'); return false; }
+  }
+  function allProfiles() {
+    const list = library.filter(p => p.id !== 'avalon');
+    list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    list.unshift(library.find(p => p.id === 'avalon') || Object.assign({}, AVALON_PROFILE));
+    return list;
+  }
+  function libProfile(id) { return allProfiles().find(p => p.id === id); }
+  function normProfile(p) {
+    const o = {};
+    PROFILE_FIELDS.forEach(k => {
+      const d = AVALON_PROFILE[k];
+      const v = p ? p[k] : undefined;
+      if (k === 'logo') o[k] = typeof v === 'string' && /^data:image\//.test(v) ? v : null;
+      else if (typeof d === 'boolean') o[k] = !!v;
+      else if (['primary', 'accent', 'titleColor'].includes(k)) o[k] = /^#[0-9a-f]{6}$/i.test(v || '') ? v.toLowerCase() : d;
+      else if (k === 'titleFont') o[k] = v || d;
+      else o[k] = typeof v === 'string' ? v : '';
+    });
+    if (!o.id) o.id = 'p' + uid();
+    if (p && typeof p.fontData === 'string' && /^data:/.test(p.fontData)) o.fontData = p.fontData;
+    return o;
+  }
+  // biblioteca -> cartel
+  function toStateProfile(lp) {
+    const o = {};
+    PROFILE_FIELDS.forEach(k => { if (k !== 'logo') o[k] = lp[k]; });
+    o.logoAsset = null;
+    if (lp.logo) { const id = 'logo-' + strHash(lp.logo); assets[id] = lp.logo; o.logoAsset = id; }
+    if (lp.fontData && !customFonts[lp.titleFont]) registerFont(lp.titleFont, lp.fontData).then(() => { saveFontStore(); buildFontSelect(); }).catch(() => {});
+    return o;
+  }
+  // cartel -> biblioteca
+  function toLibProfile(sp) {
+    const o = normProfile(Object.assign({}, sp, { logo: sp.logoAsset ? assets[sp.logoAsset] : null }));
+    o.id = sp.id;
+    if (customFonts[sp.titleFont] && !FONTS.some(([f]) => f === sp.titleFont)) o.fontData = customFonts[sp.titleFont];
+    else delete o.fontData;
+    return o;
+  }
+  function normStateProfile(sp) {
+    const o = toStateProfile(Object.assign(normProfile(sp), { logo: null }));
+    o.id = sp.id || o.id;
+    o.logoAsset = sp.logoAsset && assets[sp.logoAsset] ? sp.logoAsset : null;
+    return o;
+  }
+  // Un cartel abierto de otra asociación añade esa asociación a la biblioteca si no estaba
+  function rememberProfile(sp) {
+    if (!sp || sp.id === 'avalon' || library.some(p => p.id === sp.id)) return;
+    library.push(toLibProfile(sp)); saveLibrary();
+  }
+  function startProfile() {
+    let id = 'avalon';
+    try { id = localStorage.getItem(PROFILE_CURRENT) || 'avalon'; } catch (e) { /* sin almacenamiento */ }
+    return toStateProfile(libProfile(id) || AVALON_PROFILE);
+  }
+
+  // Cambia la asociación del cartel actual conservando lo que ya se ha escrito:
+  // sustituye nombre, dirección, @ de Instagram y web en los textos, los enlaces de los QR y los colores de la marca.
+  function applyProfile(np, msg) {
+    const op = prof();
+    const TXT = ['invite', 'name', 'place', 'igHandle', 'webText'];
+    const colorMap = {};
+    [['primary'], ['accent'], ['titleColor']].forEach(([k]) => { if (op[k] && np[k] && op[k].toLowerCase() !== np[k].toLowerCase()) colorMap[op[k].toLowerCase()] = np[k]; });
+    const urlMap = {};
+    ['mapUrl', 'igUrl', 'webUrl'].forEach(k => { if (op[k] && op[k] !== np[k]) urlMap[op[k]] = np[k] || ''; });
+    state.elements.forEach(el => {
+      ['color', 'box', 'boxBorder', 'fill', 'border'].forEach(k => {
+        if (typeof el[k] === 'string' && colorMap[el[k].toLowerCase()]) el[k] = colorMap[el[k].toLowerCase()];
+      });
+      if (el.type === 'text' && el.role === 'web') {
+        el.text = np.webText || webLabel(np.webUrl);
+        el.hidden = !(np.webActive && el.text);
+      } else if (el.type === 'text') {
+        const out = [];
+        el.text.split('\n').forEach(line => {
+          let l = line;
+          TXT.forEach(k => {
+            const a = op[k], b = np[k];
+            if (!a || a === b || !l.includes(a)) return;
+            l = l.split(a).join(b || '');
+          });
+          if (l !== line) l = l.replace(/(\s*·\s*){2,}/g, ' · ').replace(/^\s*·\s*|\s*·\s*$/g, '');
+          if (line.trim() && (!l.trim() || /^\s*Instagram:\s*$/i.test(l))) return; // la línea se ha quedado vacía
+          out.push(l);
+        });
+        el.text = out.join('\n');
+        if (el.role === 'title' && el.font === op.titleFont) el.font = np.titleFont;
+      } else if (el.type === 'qr' && Object.prototype.hasOwnProperty.call(urlMap, el.url)) {
+        if (urlMap[el.url]) el.url = urlMap[el.url]; else el.hidden = true;
+      }
+    });
+    if (state.bg.tint && colorMap[state.bg.tint.toLowerCase()]) state.bg.tint = colorMap[state.bg.tint.toLowerCase()];
+    state.profile = np;
+    try { localStorage.setItem(PROFILE_CURRENT, np.id); } catch (e) { /* nada */ }
+    invalidateBg(); syncBgControls(); buildThumbs(); renderLayers(); fillProps(); requestRender(); commit();
+    if (msg) toast(msg);
+  }
+
+  function syncProfileUi() {
+    const p = prof();
+    $('brandName').textContent = p.name || 'tu asociación';
+    document.title = 'Carteles ' + (p.name || '');
+    const sel = $('profSel');
+    sel.innerHTML = '';
+    const list = allProfiles();
+    if (!list.some(x => x.id === p.id)) list.push(p);
+    list.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name || '(sin nombre)'; sel.appendChild(o); });
+    sel.value = p.id;
+    $('addQr').classList.toggle('hidden', !p.mapUrl);
+    $('addQrIg').classList.toggle('hidden', !p.igUrl);
+    $('qMap').classList.toggle('hidden', !p.mapUrl);
+    $('qIg').classList.toggle('hidden', !p.igUrl);
+    $('qWeb').classList.toggle('hidden', !p.webUrl);
+    $('qWeb').title = p.webUrl + (p.webActive ? '' : ' (no activa)');
+    $('addLogo').title = 'Añadir el logo de ' + (p.name || 'la asociación');
+  }
+  $('profSel').addEventListener('change', e => {
+    const lp = libProfile(e.target.value);
+    if (!lp) { syncProfileUi(); return; }
+    applyProfile(toStateProfile(lp), `Cartel cambiado a «${lp.name}»`);
+  });
+
+  // --- logo propio (imagen o SVG) ---
+  async function readLogoFile(f) {
+    if (/svg/i.test(f.type) || /\.svg$/i.test(f.name)) {
+      const doc = new DOMParser().parseFromString(await f.text(), 'image/svg+xml');
+      const r = doc.documentElement;
+      if (!r || r.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('svg');
+      doc.querySelectorAll('script, foreignObject').forEach(n => n.remove()); // el lienzo no admite foreignObject
+      const vb = (r.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+      const pct = a => /%/.test(r.getAttribute(a) || '');
+      let w = parseFloat(r.getAttribute('width')), h = parseFloat(r.getAttribute('height'));
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { if (!(w > 0 && h > 0) || pct('width') || pct('height')) { w = vb[2]; h = vb[3]; } }
+      else if (w > 0 && h > 0) r.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      if (!(w > 0 && h > 0)) { w = 1000; h = 1000; }
+      const k = 1000 / Math.max(w, h); // tamaño explícito para que el navegador conozca sus proporciones
+      r.setAttribute('width', Math.round(w * k)); r.setAttribute('height', Math.round(h * k));
+      const txt = new XMLSerializer().serializeToString(r);
+      const url = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(txt)));
+      await loadImage(url);
+      return url;
+    }
+    if (!/^image\//.test(f.type)) throw new Error('tipo');
+    const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    const img = await loadImage(url);
+    const max = 1500;
+    const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    if (s === 1 && url.length < 1.5e6) return url;
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  }
+  async function logoAssetFrom(dataUrl) {
+    const id = 'logo-' + strHash(dataUrl);
+    assets[id] = dataUrl;
+    imgCache.set(id, await loadImage(dataUrl));
+    return id;
+  }
+  // Cambiar el logo desde las propiedades de un logo: afecta a este cartel
+  let logoTarget = 'poster';
+  $('btnLogoChange').addEventListener('click', () => { logoTarget = 'poster'; $('fileLogo').click(); });
+  $('fileLogo').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    let url;
+    try { url = await readLogoFile(f); } catch (err) { toast('No se ha podido leer ese logo (usa PNG, JPG, WebP o SVG)'); return; }
+    if (logoTarget === 'dialog') { draft.logo = url; showDraftLogo(); return; }
+    state.profile = Object.assign({}, state.profile, { logoAsset: await logoAssetFrom(url) });
+    invalidateBg(); buildThumbs(); renderLayers(); fillProps(); requestRender(); commit();
+    toast('Logo cambiado en este cartel. Para usarlo siempre, guárdalo en «✎ Editar» de la asociación.');
+  });
+  $('btnLogoReset').addEventListener('click', () => {
+    const lp = libProfile(prof().id);
+    const id = lp && lp.logo ? 'logo-' + strHash(lp.logo) : null;
+    if (id) assets[id] = lp.logo;
+    state.profile = Object.assign({}, state.profile, { logoAsset: id });
+    invalidateBg(); buildThumbs(); renderLayers(); fillProps(); requestRender(); commit();
+  });
+  $('lTint').addEventListener('change', e => { const el = selected(); if (el && el.type === 'logo') { el.tint = e.target.checked; fillProps(); requestRender(); commit(); } });
+
+  // --- ventana de edición de la asociación ---
+  let draft = null, draftIsNew = false, delArmed = false;
+  const PD = { name: 'pdName', place: 'pdPlace', invite: 'pdInvite', mapUrl: 'pdMap', igHandle: 'pdIg', igUrl: 'pdIgUrl', webUrl: 'pdWeb', webText: 'pdWebText', webActive: 'pdWebOn', primary: 'pdPrimary', accent: 'pdAccent', titleColor: 'pdTitleColor', titleFont: 'pdFont' };
+  function showDraftLogo() {
+    const box = $('pdLogoPrev');
+    box.innerHTML = '';
+    const src = draft.logo || (draft.id === 'avalon' ? URL.createObjectURL(new Blob([window.AVALON_LOGO_SVG.split('__COLOR__').join(draft.primary)], { type: 'image/svg+xml' })) : null);
+    if (src) { const i = new Image(); i.src = src; i.alt = 'logo'; box.appendChild(i); }
+    else box.textContent = 'Sin logo';
+    $('pdLogoDel').classList.toggle('hidden', !draft.logo);
+    $('pdLogoDel').textContent = draft.id === 'avalon' ? 'Usar el logo de Avalon' : 'Quitar logo';
+  }
+  function openProfileDialog(isNew) {
+    draftIsNew = isNew; delArmed = false;
+    draft = isNew ? normProfile({ id: 'p' + uid(), name: '', invite: '¡Ven a probar! Entrada libre y gratuita', titleFont: AVALON_PROFILE.titleFont }) : toLibProfile(prof());
+    $('pdTitle').textContent = isNew ? 'Nueva asociación' : 'Datos de la asociación';
+    buildFontSelect($('pdFont'));
+    Object.entries(PD).forEach(([k, id]) => setVal(id, draft[k]));
+    if (![...$('pdFont').options].some(o => o.value === draft.titleFont)) { const o = document.createElement('option'); o.value = o.textContent = draft.titleFont; $('pdFont').appendChild(o); $('pdFont').value = draft.titleFont; }
+    $('pdDelete').classList.toggle('hidden', isNew || draft.id === 'avalon' || !library.some(p => p.id === draft.id));
+    $('pdDelete').textContent = 'Eliminar';
+    $('pdReset').classList.toggle('hidden', draft.id !== 'avalon');
+    showDraftLogo();
+    $('profDlg').classList.remove('hidden');
+    setTimeout(() => $('pdName').focus(), 30);
+  }
+  function closeProfileDialog() { $('profDlg').classList.add('hidden'); draft = null; }
+  function readDraft() { Object.entries(PD).forEach(([k, id]) => { const e = $(id); draft[k] = e.type === 'checkbox' ? e.checked : e.value.trim(); }); }
+  $('profEdit').addEventListener('click', () => openProfileDialog(false));
+  $('profNew').addEventListener('click', () => openProfileDialog(true));
+  $('pdCancel').addEventListener('click', closeProfileDialog);
+  $('profDlg').addEventListener('mousedown', e => { if (e.target === $('profDlg')) closeProfileDialog(); });
+  $('pdLogoBtn').addEventListener('click', () => { logoTarget = 'dialog'; $('fileLogo').click(); });
+  $('pdLogoDel').addEventListener('click', () => { draft.logo = null; showDraftLogo(); });
+  $('pdPrimary').addEventListener('input', () => { if (draft && draft.id === 'avalon' && !draft.logo) { draft.primary = $('pdPrimary').value; showDraftLogo(); } });
+  // Al escribir el @ de Instagram se rellena su enlace
+  let igAuto = '';
+  $('pdIg').addEventListener('input', () => {
+    const h = $('pdIg').value.trim().replace(/^@/, '');
+    const cur = $('pdIgUrl').value.trim();
+    if (!cur || cur === igAuto) { igAuto = h ? `https://www.instagram.com/${h}/` : ''; $('pdIgUrl').value = igAuto; }
+  });
+  $('pdWeb').addEventListener('input', () => { if (!$('pdWebText').dataset.touched) $('pdWebText').value = webLabel($('pdWeb').value.trim()); });
+  $('pdWebText').addEventListener('input', () => { $('pdWebText').dataset.touched = '1'; });
+  $('pdSave').addEventListener('click', () => {
+    readDraft();
+    if (!draft.name) { toast('Escribe el nombre de la asociación'); $('pdName').focus(); return; }
+    if (draft.igHandle && !draft.igHandle.startsWith('@')) draft.igHandle = '@' + draft.igHandle;
+    ['mapUrl', 'igUrl', 'webUrl'].forEach(k => { if (draft[k] && !/^[a-z][a-z0-9+.-]*:/i.test(draft[k])) draft[k] = 'https://' + draft[k]; });
+    const entry = normProfile(draft); entry.id = draft.id;
+    if (customFonts[entry.titleFont] && !FONTS.some(([f]) => f === entry.titleFont)) entry.fontData = customFonts[entry.titleFont];
+    library = library.filter(p => p.id !== entry.id).concat([entry]);
+    saveLibrary();
+    closeProfileDialog();
+    $('pdWebText').dataset.touched = '';
+    applyProfile(toStateProfile(entry), draftIsNew ? `Asociación «${entry.name}» creada y aplicada al cartel` : 'Datos de la asociación guardados');
+  });
+  $('pdDelete').addEventListener('click', () => {
+    if (!delArmed) { delArmed = true; $('pdDelete').textContent = '¿Seguro? Pulsa otra vez'; return; }
+    const id = draft.id, name = draft.name;
+    library = library.filter(p => p.id !== id); saveLibrary();
+    closeProfileDialog();
+    if (prof().id === id) applyProfile(toStateProfile(libProfile('avalon')), `«${name}» eliminada. El cartel vuelve a Club Avalon.`);
+    else { syncProfileUi(); toast(`«${name}» eliminada`); }
+  });
+  $('pdReset').addEventListener('click', () => {
+    library = library.filter(p => p.id !== 'avalon'); saveLibrary();
+    closeProfileDialog();
+    applyProfile(toStateProfile(AVALON_PROFILE), 'Restablecidos los datos originales del Club Avalon');
+  });
+
+  // --- exportar / importar asociaciones (.asociacion.json) ---
+  $('profExport').addEventListener('click', () => {
+    const lp = toLibProfile(prof());
+    const name = (lp.name || 'asociacion').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    download(new Blob([JSON.stringify({ app: 'carteles', type: 'asociacion', version: 1, profile: lp }, null, 1)], { type: 'application/json' }), name + '.asociacion.json');
+    toast('Asociación exportada. Pásale el archivo a quien quiera hacer carteles con ella.');
+  });
+  $('profImport').addEventListener('click', () => $('fileProf').click());
+  $('fileProf').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      let raw = data.profile || (data.state && data.state.profile) || (data.name ? data : null);
+      if (!raw) throw new Error('formato');
+      if (data.state && data.state.profile && raw.logoAsset && data.assets) raw = Object.assign({}, raw, { logo: data.assets[raw.logoAsset] });
+      if (typeof raw.name !== 'string' || !raw.name.trim()) throw new Error('nombre');
+      const entry = normProfile(raw);
+      if (entry.fontData) { try { await registerFont(entry.titleFont, entry.fontData); saveFontStore(); buildFontSelect(); } catch (err) { /* fuente no válida */ } }
+      library = library.filter(p => p.id !== entry.id).concat([entry]);
+      saveLibrary();
+      applyProfile(toStateProfile(entry), `Asociación «${entry.name}» importada y aplicada al cartel`);
+    } catch (err) { toast('Ese archivo no es una asociación válida (.asociacion.json)'); }
+  });
+
   $('addImage').addEventListener('click', () => $('fileImg').click());
   $('fileImg').addEventListener('change', async e => {
     for (const f of e.target.files) await addImageFile(f);
@@ -971,10 +1482,12 @@
     document.querySelectorAll('#orientSeg button').forEach(b => b.classList.toggle('on', b.dataset.o === state.orientation));
     setVal('layoutSel', state.layout || 'clasico');
     setVal('paperSel', state.paper);
+    syncProfileUi();
     $('btnBgImg').textContent = state.bg.asset ? '📁 Cambiar imagen de fondo…' : '📁 Elegir imagen de fondo…';
   }
   function bgChanged(final) { syncBgControls(); requestRender(); if (final) commit(); else commitSoon(); }
 
+  let thumbsBuilt = false;
   function buildThumbs() {
     const box = $('themeThumbs');
     box.innerHTML = '';
@@ -991,7 +1504,7 @@
       });
       box.appendChild(d);
       setTimeout(() => {
-        try { window.Backgrounds.draw(c.getContext('2d'), 120, 170, t.id, 2, { watermark: getLogoImg('#000000') }); } catch (e) { console.error(e); }
+        try { window.Backgrounds.draw(c.getContext('2d'), 120, 170, t.id, 2, { watermark: watermarkImg(), primary: prof().primary, accent: prof().accent }); } catch (e) { console.error(e); }
       }, 30 + i * 40);
     });
   }
@@ -1267,6 +1780,7 @@
     const ids = new Set(state.elements.filter(e => e.type === 'image').map(e => e.asset));
     if (state.bg.asset) ids.add(state.bg.asset);
     if (state.bg.aiAsset) ids.add(state.bg.aiAsset);
+    if (state.profile && state.profile.logoAsset) ids.add(state.profile.logoAsset);
     const out = {};
     ids.forEach(id => { if (assets[id]) out[id] = assets[id]; });
     return out;
@@ -1282,7 +1796,8 @@
   }
   function slug() {
     const t = (state.elements.find(e => e.role === 'title') || state.elements.find(e => e.type === 'text') || { text: 'cartel' }).text;
-    return ('cartel-avalon-' + (state.paper || 'A4').toLowerCase() + '-' + t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).slice(0, 60);
+    const who = (prof().name || 'cartel').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^(club|asociacion|associacio)\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) || 'cartel';
+    return ('cartel-' + who + '-' + (state.paper || 'A4').toLowerCase() + '-' + t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).slice(0, 60);
   }
   // Dentro de claude.ai las descargas pasan por la plataforma; abierto en local, descarga normal
   let claudeDl;
@@ -1304,7 +1819,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   $('btnSave').addEventListener('click', () => {
-    const data = { app: 'carteles-club-avalon', version: 1, state: JSON.parse(snapshot()), assets: usedAssets(), fonts: usedFonts() };
+    const data = { app: 'carteles-club-avalon', version: 2, state: JSON.parse(snapshot()), assets: usedAssets(), fonts: usedFonts() };
     download(new Blob([JSON.stringify(data)], { type: 'application/json' }), slug() + '.avalon.json');
     toast('Diseño guardado. Ábrelo con «Abrir» para seguir editándolo.');
   });
@@ -1339,9 +1854,13 @@
     state = Object.assign(def, data.state);
     if (!data.state.paper) state.paper = 'A4';
     state.bg = Object.assign(defaultState().bg, data.state.bg);
+    // los diseños antiguos (sin perfil) son todos del Club Avalon
+    state.profile = data.state.profile ? normStateProfile(data.state.profile) : toStateProfile(libProfile('avalon'));
+    rememberProfile(state.profile);
     state.elements = data.state.elements.map(el => el.type === 'text' ? textEl(el) : el.type === 'logo' ? logoEl(el) : el.type === 'qr' ? qrEl(el) : el.type === 'shape' ? shapeEl(el) : imageEl(el));
     selectedId = null;
     syncBgControls(); fitCanvas(); renderLayers(); fillProps();
+    if (thumbsBuilt) buildThumbs();
   }
 
   // ---------- exportación ----------
@@ -1350,7 +1869,8 @@
     const W = Math.round(P.w / 25.4 * dpi), H = Math.round(P.h / 25.4 * dpi);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d');
-    renderPoster(ctx, W, H, null);
+    exporting = true;
+    try { renderPoster(ctx, W, H, null); } finally { exporting = false; }
     return c;
   }
   async function withBusy(msg, fn) {
@@ -1372,7 +1892,7 @@
   }));
   $('btnSvg').addEventListener('click', () => withBusy('Generando SVG editable…', async () => {
     const svg = window.AvalonSvg.build({
-      state, page, paperMm, drawBackground, layoutText, qrMatrix, imgAspect, assets, customFonts,
+      state, page, paperMm, drawBackground, layoutText, qrMatrix, imgAspect, assets, customFonts, logoSrc,
       bgDpi: Math.min(200, exportDpi())
     });
     download(new Blob([svg], { type: 'image/svg+xml' }), slug() + '.svg');
@@ -1443,12 +1963,12 @@
     } catch (e) { /* ignorar */ }
     if (!restored) state = defaultState();
     lastSnap = snapshot();
-    buildThumbs();
+    buildThumbs(); thumbsBuilt = true;
     syncBgControls(); renderLayers(); fillProps(); fitCanvas(); updateUndoButtons();
     new ResizeObserver(fitCanvas).observe($('stage'));
     if (restored) toast('Se ha recuperado tu último cartel');
     if (window.claude) $('btnPrint').classList.add('hidden'); // la impresión directa no funciona dentro de claude.ai
-    window.__avalon = { get state() { return state; }, renderFull, select };
+    window.__avalon = { get state() { return state; }, renderFull, select, get assets() { return assets; } };
   }
   init();
 })();
