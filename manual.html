@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual · Carteles Club Avalon</title>
+<meta name="claude:search" content="Manual de uso en español del editor de carteles del Club Avalon de Castellón. Explica cómo elegir tamaño de papel, fondo temático o imagen propia, editar título y fechas, añadir textos, logos, imágenes y códigos QR, y exportar a PNG o PDF.">
+<link rel="icon" type="image/png" href="assets/icono/favicon.png">
+<script src="js/fonts.js"></script>
+<style>
+:root { --red: #af1b11; --ink: #221a1a; --muted: #6b5f5f; --bg: #fbf8f4; --line: #e6dcd2; --gold: #b8862b; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { background: #1a0605 linear-gradient(160deg, #7a120b, #1a0605); color: #fff; padding: 36px 20px 30px; }
+header .in, main, nav .in { max-width: 920px; margin: 0 auto; }
+h1 { font-family: Splash, Cinzel, serif; font-weight: normal; font-size: clamp(30px, 6vw, 48px); line-height: 1.05; margin: 0 0 8px; color: #f3c969; letter-spacing: 1px; }
+header p { margin: 0; opacity: .9; max-width: 60ch; }
+header a { color: #f3c969; }
+nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); z-index: 2; }
+nav .in { display: flex; gap: 14px; overflow-x: auto; padding: 10px 20px; white-space: nowrap; }
+nav a { color: var(--red); text-decoration: none; font-weight: 600; font-size: 14px; flex: none; }
+main { padding: 10px 20px 60px; }
+h2 { font-family: Cinzel, Georgia, serif; color: var(--red); font-size: 26px; margin: 42px 0 10px; padding-top: 10px; border-top: 2px solid var(--line); }
+h3 { font-size: 17px; margin: 24px 0 6px; }
+p, li { max-width: 72ch; }
+img.shot { width: 100%; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.25); margin: 22px 0 6px; }
+.cap { color: var(--muted); font-size: 14px; }
+kbd { background: #fff; border: 1px solid #cbbfb3; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: 13px ui-monospace, monospace; }
+.tip { background: #fff4dc; border-left: 4px solid var(--gold); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: #f3ebe2; }
+.scroll { overflow-x: auto; }
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps li { counter-increment: s; position: relative; padding-left: 42px; margin: 10px 0; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.btn { display: inline-block; background: var(--red); color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px; border-top: 1px solid var(--line); }
+html { scroll-padding-top: 60px; }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Manual · Carteles Club Avalon</h1>
+  <p>Cómo hacer los carteles del club para jornadas de puertas abiertas, torneos y eventos, de principio a fin. <a href="index.html">Volver al editor</a></p>
+</div></header>
+
+<nav><div class="in">
+  <a href="#rapido">En 5 pasos</a><a href="#pagina">Página y tamaño</a><a href="#fondo">Fondo</a><a href="#textos">Textos</a>
+  <a href="#fuentes">Fuentes propias</a><a href="#imagenes">Imágenes y logo</a><a href="#formas">Formas</a><a href="#qr">QR y redes</a><a href="#mover">Mover y ordenar</a><a href="#zoom">Zoom</a>
+  <a href="#exportar">Guardar y exportar</a><a href="#escritorio">Icono en el escritorio</a><a href="#svg">Exportar SVG</a><a href="#atajos">Atajos</a><a href="#problemas">Problemas</a>
+</div></nav>
+
+<main>
+<img class="shot" src="assets/manual-captura.jpg" alt="Editor de carteles: panel de página y fondo a la izquierda, cartel en el centro y panel de elementos a la derecha">
+<p class="cap">Izquierda: página y fondo. Centro: el cartel. Derecha: añadir elementos, lista de elementos y propiedades del seleccionado.</p>
+
+<h2 id="rapido">Un cartel en 5 pasos</h2>
+<ol class="steps">
+  <li><b>Abre el programa.</b> Doble clic en <code>index.html</code>. Funciona sin internet y sin instalar nada (Chrome, Edge o Firefox).</li>
+  <li><b>Elige el tamaño</b> en «Página» (A3 viene por defecto) y si lo quieres vertical u horizontal.</li>
+  <li><b>Elige un fondo</b> pulsando una de las miniaturas. Pulsa «🎲 Otra variante» hasta que te guste.</li>
+  <li><b>Cambia los textos:</b> haz doble clic en el título y escribe; repite con las fechas. Ya vienen la dirección y el Instagram del club.</li>
+  <li><b>Exporta</b> con «Exportar PDF» para la imprenta, o «Exportar PNG» para redes y WhatsApp.</li>
+</ol>
+
+<h2 id="pagina">Página y tamaño</h2>
+<div class="scroll"><table>
+  <tr><th>Tamaño</th><th>Medidas</th><th>Para qué</th><th>Calidad al exportar</th></tr>
+  <tr><td><b>A3</b> (principal)</td><td>297 × 420 mm</td><td>Cartel de tablón, escaparate</td><td>≈ 285 ppp</td></tr>
+  <tr><td>A2</td><td>420 × 594 mm</td><td>Cartel grande, puerta del local</td><td>≈ 200 ppp</td></tr>
+  <tr><td>A4</td><td>210 × 297 mm</td><td>Folio, impresora de casa</td><td>300 ppp</td></tr>
+  <tr><td>A5</td><td>148 × 210 mm</td><td>Octavilla</td><td>300 ppp</td></tr>
+  <tr><td>A6</td><td>105 × 148 mm</td><td>Flyer de bolsillo, postal</td><td>300 ppp</td></tr>
+</table></div>
+<p>Todos los formatos A tienen la misma proporción, así que <b>el mismo diseño vale para cualquier tamaño</b>: al cambiar de A3 a A6, el cartel se ve igual y solo cambia su tamaño real. Los tamaños de letra (pt) y las medidas (mm) del panel derecho se muestran en el tamaño real del papel elegido.</p>
+<h3>Vertical u horizontal</h3>
+<p>Al girar la página, el logo, el título, el subtítulo, las fechas y el pie se recolocan solos. Los elementos que hayas añadido tú (QR, imágenes, cintas) mantienen su distancia a la esquina más cercana.</p>
+<h3>Plantillas de colocación</h3>
+<p>«Clásico» (logo arriba), «Título abajo» y «Banda central» (las fechas en una franja de lado a lado). Elige una y pulsa «Aplicar»: solo cambia la posición de los elementos principales, no los textos ni los colores.</p>
+
+<h2 id="fondo">Fondo</h2>
+<h3>Fondos temáticos</h3>
+<p>Los dibuja el propio programa, así que no hay problemas de derechos de imagen:</p>
+<ul>
+  <li><b>Reino de fantasía</b>: montañas, castillo, luna y dragones (4 gamas de color).</li>
+  <li><b>Dados de rol</b>: d20, d6, d8 y d4 de colores.</li>
+  <li><b>Juegos de mesa</b>: tablero de losetas hexagonales, meeples, cartas y dados sobre madera.</li>
+  <li><b>Wargames: mapa táctico</b>: mapa topográfico con rejilla hexagonal, fichas de unidades y flechas.</li>
+  <li><b>Mapa antiguo</b>: pergamino con costas, montañas, rosa de los vientos y ruta.</li>
+  <li><b>Bosque encantado</b>, <b>Mazmorra</b> (muro de piedra con antorchas), <b>Rojo Avalon</b> (con el dragón del logo como marca de agua) y <b>Degradado liso</b> (eliges los dos colores).</li>
+</ul>
+<p>«🎲 Otra variante» (o pulsar otra vez la miniatura activa) genera una versión distinta del mismo tema.</p>
+<h3>Imagen propia</h3>
+<p>En la pestaña «Imagen propia» pulsa «Elegir imagen de fondo…» o arrastra una foto encima del cartel. Puedes elegir <i>Rellenar</i> (ocupa todo y recorta lo que sobre), <i>Encajar entera</i> o <i>Estirar</i>, y desenfocarla para que el texto destaque.</p>
+<h3>Fondo generado con IA (✨ IA)</h3>
+<p>La pestaña <b>✨ IA</b> crea una imagen de fondo nueva a partir de una descripción. Necesita conexión a internet; el resto del programa funciona sin ella. Puedes elegir entre dos servicios gratuitos que no piden registro:</p>
+<div class="scroll"><table>
+  <tr><th>Servicio</th><th>Velocidad</th><th>Tamaño de imagen</th><th>Cuándo usarlo</th></tr>
+  <tr><td><b><a href="https://pollinations.ai" target="_blank" rel="noopener">Pollinations</a></b></td><td>10–60 segundos</td><td>1440 px</td><td>La primera opción. Si responde «saturado», cambia a AI Horde.</td></tr>
+  <tr><td><b><a href="https://aihorde.net" target="_blank" rel="noopener">AI Horde</a></b></td><td>De 1 a varios minutos (cola)</td><td>640 px sin clave, 1024 px con clave</td><td>Cuando Pollinations está saturado. Funciona con ordenadores de voluntarios.</td></tr>
+</table></div>
+<p>Con AI Horde verás tu <b>posición en la cola</b> y la espera estimada. Puedes pulsar <b>Cancelar</b> en cualquier momento.</p>
+<ol class="steps">
+  <li>Escribe qué quieres ver, o pulsa una sugerencia: Reino de fantasía, Taberna, Mazmorra, Dados de rol, Juegos de mesa, Wargames, Ciencia ficción o Terror. Puedes retocar el texto de la sugerencia. Las descripciones en inglés suelen dar mejores resultados, pero también entiende el español.</li>
+  <li>Deja marcado <b>«Sin letras en la imagen»</b>: la IA suele inventarse letras raras, y los textos ya los pones tú.</li>
+  <li>Pulsa <b>✨ Generar</b> y espera (de 10 segundos a un minuto). La imagen sale con la proporción del cartel (vertical u horizontal).</li>
+  <li>Si no te gusta, pulsa <b>🎲 Otra variante</b> para obtener otra imagen con la misma descripción.</li>
+</ol>
+<p>La imagen queda guardada dentro del diseño (al pulsar «Guardar») y sale en todas las exportaciones. Puedes usar «Ajuste», «Desenfoque», «Oscurecer» y el resto de controles igual que con una imagen propia.</p>
+<div class="tip"><b>Si sale «Pollinations está saturado»</b>: sin registrarse, Pollinations limita las peticiones de cada conexión. Cambia a <b>AI Horde</b>, espera un minuto o crea una clave gratuita en <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a>. Para AI Horde también puedes crear una clave gratuita en <a href="https://aihorde.net/register" target="_blank" rel="noopener">aihorde.net/register</a>: tendrás más prioridad en la cola e imágenes más grandes. Pega la clave en «Clave del servicio (opcional)»; solo se guarda en tu navegador. La imagen mide unos 1440 píxeles: para A3 y A2 queda mejor con algo de «Oscurecer» o «Desenfoque», porque es un fondo y no necesita más detalle.</div>
+
+<h3>Que el texto se lea bien</h3>
+<p><b>Oscurecer</b> pone una capa negra encima del fondo, <b>Viñeta</b> oscurece los bordes y <b>Tinte de color</b> tiñe el fondo (por ejemplo, con el rojo del club).</p>
+<div class="tip">Truco: si el fondo tiene mucho detalle, sube «Oscurecer» al 30–40 %. El título dorado y el blanco destacan mucho más.</div>
+
+<h2 id="textos">Textos</h2>
+<p>El cartel nuevo trae: título (fuente Splash del club), subtítulo, fechas en un recuadro rojo, pie con la dirección del club y su Instagram, y la web <b>clubavalon.es</b> ya preparada pero <b>oculta</b> (la web está en mantenimiento). Cuando funcione, pulsa el ojo 👁 de «clubavalon.es» en la lista de elementos para mostrarla.</p>
+<h3>Editar un texto</h3>
+<p>Doble clic sobre el texto en el cartel, o selecciónalo y escribe en el cuadro «Texto» del panel derecho. Pulsa <kbd>Intro</kbd> para hacer un salto de línea.</p>
+<h3>Opciones de texto</h3>
+<ul>
+  <li><b>Tipografía</b>: Splash (la del logo), Cinzel, Cinzel Decorative, MedievalSharp, Uncial Antiqua, Pirata One, Oswald, Georgia y Arial.</li>
+  <li><b>Tamaño</b> en puntos, <b>color</b>, alineación, negrita, cursiva y mayúsculas.</li>
+  <li><b>Interlineado</b> y <b>espaciado entre letras</b>.</li>
+  <li><b>Contorno y sombra</b>: un contorno oscuro y sombra ayudan a leer sobre fondos con mucho detalle.</li>
+  <li><b>Recuadro de fondo</b>: color, opacidad, margen, esquinas redondeadas y borde. Es lo que usan las fechas.</li>
+</ul>
+<h3>Añadir textos</h3>
+<p>«✎ Texto» añade un texto libre. «▬ Cinta / recuadro» añade una etiqueta llamativa, ligeramente girada, tipo «¡ENTRADA LIBRE!» o «¡PLAZAS LIMITADAS!».</p>
+
+<h2 id="fuentes">Añadir fuentes</h2>
+<p>Además de las tipografías incluidas, puedes usar las tuyas (archivos <code>.ttf</code>, <code>.otf</code>, <code>.woff</code> o <code>.woff2</code>). Hay dos formas:</p>
+<h3>1. Carpeta «fuentes» del programa (recomendado)</h3>
+<p>Así las fuentes quedan guardadas en el programa para siempre, aunque cambies de navegador o borres el historial.</p>
+<ol class="steps">
+  <li>Copia los archivos de fuente en la carpeta <code>fuentes</code>, dentro de <code>cartel-avalon</code>.</li>
+  <li><b>Windows</b>: doble clic en <code>actualizar-fuentes.bat</code> (en esa misma carpeta). <b>Mac</b>: doble clic en <code>actualizar-fuentes.command</code>; la primera vez, clic derecho → Abrir, porque macOS avisa de los programas descargados.</li>
+  <li>Recarga el editor con <kbd>F5</kbd>. Las fuentes salen en «Tipografía», en el grupo <b>Carpeta fuentes</b>.</li>
+</ol>
+<p>Para quitar una fuente, bórrala de la carpeta y vuelve a hacer el paso 2. El nombre que verás es el del archivo, sin la extensión.</p>
+<div class="tip">¿Por qué hace falta el paso 2? Por seguridad, un navegador no puede mirar qué archivos hay en una carpeta de tu ordenador. El script prepara las fuentes en un archivo (<code>fuentes.js</code>) que el editor sí puede leer.</div>
+<h3>2. Botón «＋ Fuente» (rápido)</h3>
+<p>Junto al selector de tipografía. Eliges el archivo, la fuente se aplica al texto seleccionado y queda recordada en ese navegador (grupo <b>Añadidas aquí</b>). Si borras los datos del navegador o usas otro ordenador, se pierde; para tenerla siempre, cópiala a la carpeta «fuentes».</p>
+<p>En los dos casos, al pulsar «Guardar», las fuentes que usa el cartel se guardan <b>dentro</b> del archivo <code>.avalon.json</code>, así que el cartel se abre bien en cualquier ordenador. Y se usan al exportar PNG y PDF.</p>
+<div class="tip">Comprueba que la fuente tiene acentos y «ñ»: muchas fuentes decorativas gratuitas no las traen y esas letras salen con otra tipografía.</div>
+
+<h2 id="imagenes">Imágenes y logo</h2>
+<p>«🖼 Imagen» añade una o varias imágenes (fotos de partidas, logos de patrocinadores, portadas de juegos…). También puedes <b>arrastrarlas</b> sobre el cartel o <b>pegarlas</b> con <kbd>Ctrl</kbd>+<kbd>V</kbd>. Cada imagen tiene opacidad, sombra, esquinas redondeadas y borde, y se puede cambiar por otra con «Cambiar imagen…».</p>
+<p>«🐉 Logo Avalon» añade otra copia del logo. El logo se puede poner en rojo del club, blanco, negro, dorado, granate o cualquier color.</p>
+
+<h2 id="formas">Formas</h2>
+<p>En «Añadir → Formas» tienes seis botones: <b>▬ rectángulo</b>, <b>● círculo</b>, <b>★ estrella</b>, <b>⬢ hexágono</b>, <b>▲ triángulo</b> y <b>◆ rombo</b>. Las formas nuevas se colocan <b>detrás de los textos</b>, así sirven de fondo para destacar un texto (por ejemplo, un rectángulo negro semitransparente detrás del pie). Si quieres una forma delante, usa «▲ Delante».</p>
+<ul>
+  <li><b>Forma</b>: puedes cambiar entre rectángulo, círculo/elipse, estrella y polígono. En el polígono eliges el número de lados (3 = triángulo, 4 = rombo, 6 = hexágono…) y en la estrella el número de puntas y su profundidad.</li>
+  <li><b>Tamaño</b>: el asa de la esquina escala la forma entera, la del lateral cambia solo el ancho y la de abajo solo el alto. También puedes escribir el ancho y el alto en mm. Con el mismo ancho y alto, la elipse es un círculo perfecto.</li>
+  <li><b>Esquinas redondeadas</b> (solo rectángulo): en «Esquinas (mm)».</li>
+  <li><b>Relleno y borde</b>: color de relleno, o «Sin relleno» para dejar solo el contorno; grosor y color del borde.</li>
+  <li><b>Opacidad</b>: para hacerla transparente y que se vea el fondo a través.</li>
+  <li><b>Difuminar bordes</b>: suaviza el borde de la forma hasta convertirla en una mancha de luz o de sombra. Un rectángulo negro al 50 % con bordes difuminados detrás de un texto queda muy natural.</li>
+  <li><b>Sombra</b> y <b>giro</b>, como el resto de elementos.</li>
+</ul>
+<div class="tip">El difuminado necesita un navegador actual (Chrome, Edge o Firefox). En Safari antiguo la forma sale sin difuminar.</div>
+
+<h2 id="qr">Códigos QR, mapa y redes</h2>
+<ul>
+  <li><b>▦ QR Cómo llegar</b>: un QR que abre la ubicación del club en Google Maps (C/ Obispo Salinas, 21, Castellón), con el texto «Cómo llegar». Va en la esquina inferior derecha.</li>
+  <li><b>▦ QR Instagram</b>: un QR al Instagram <b>@asociacionclubavalon</b>, en la esquina inferior izquierda.</li>
+  <li>Con un QR seleccionado puedes cambiar su enlace: escribe cualquier dirección o usa los botones «📍 Ubicación», «Instagram» o «🌐 Web» (clubavalon.es, para cuando la web vuelva a funcionar). También puedes cambiar el color del QR y el de su fondo.</li>
+</ul>
+<div class="tip">Para que el QR se lea bien impreso, déjalo de <b>25 mm de ancho o más</b> (en tamaño real) y con buen contraste: oscuro sobre fondo claro. Pruébalo con la cámara del móvil antes de imprimir.</div>
+
+<h2 id="mover">Mover, escalar, girar y ordenar</h2>
+<ul>
+  <li><b>Mover</b>: arrastra el elemento. Al pasar por el centro de la página aparece una guía azul y se queda centrado.</li>
+  <li><b>Escalar</b>: arrastra el círculo de la esquina inferior derecha. En los textos cambia también el tamaño de letra.</li>
+  <li><b>Ancho de la caja de texto</b>: arrastra el cuadradito del lateral derecho (cambia dónde se cortan las líneas).</li>
+  <li><b>Girar</b> (textos, cajas de texto, imágenes, formas y QR): arrastra el círculo que hay encima del elemento seleccionado (se ajusta solo a 0° y 90°; con <kbd>Mayús</kbd> gira de 15 en 15°), mueve el deslizador «Giro» del panel, escribe los grados exactos o usa los botones «⟲ 15°», «0°» y «15° ⟳». Una caja de texto con recuadro gira entera, con su fondo y su borde.</li>
+  <li><b>Medidas exactas</b>: escribe el ancho (y el alto en las formas) en mm. «↔ Centrar» centra horizontalmente.</li>
+  <li><b>Ordenar</b>: «▲ Delante» y «▼ Detrás» cambian qué queda encima. La lista «Elementos» está en el mismo orden (lo de arriba se ve delante).</li>
+  <li><b>Ocultar</b> sin borrar: pulsa el ojo 👁 en la lista. Lo oculto no sale al exportar.</li>
+</ul>
+
+<h2 id="zoom">Zoom</h2>
+<p>Debajo del cartel tienes la barra de zoom: <b>−</b> aleja, <b>+</b> acerca y <b>⤢ Ajustar</b> (o pulsar el porcentaje) vuelve a ver el cartel entero. El 100 % es el cartel ajustado a la pantalla, y puedes llegar hasta el 600 % para colocar detalles pequeños como los QR.</p>
+<ul>
+  <li><kbd>Ctrl</kbd> + rueda del ratón: zoom hacia donde apunta el ratón (en el portátil, pellizca con dos dedos en el panel táctil).</li>
+  <li><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> acercan y alejan, y <kbd>Ctrl</kbd>+<kbd>0</kbd> ajusta a la pantalla.</li>
+  <li>Para moverte por el cartel ampliado: usa la rueda del ratón (con <kbd>Mayús</kbd>, en horizontal) o las barras de desplazamiento. También puedes mantener pulsada la <kbd>barra espaciadora</kbd> y arrastrar, o arrastrar con el botón central del ratón.</li>
+</ul>
+<p>Con cualquier nivel de zoom puedes seguir moviendo, escalando y editando los elementos. El zoom solo cambia la vista: no afecta al cartel exportado.</p>
+
+<h2 id="exportar">Guardar, exportar e imprimir</h2>
+<ul>
+  <li><b>Guardado automático</b>: el último cartel se recupera solo al abrir el programa en el mismo navegador.</li>
+  <li><b>Guardar</b>: descarga un archivo <code>.avalon.json</code> con todo el diseño, imágenes incluidas. Ábrelo con «Abrir» para reutilizar un cartel en otra jornada: solo tendrás que cambiar las fechas.</li>
+  <li><b>Nuevo</b>: empieza un cartel desde cero (pulsa dos veces para confirmar).</li>
+  <li><b>Exportar PDF</b>: el formato recomendado para la imprenta o la copistería. Sale con el tamaño exacto del papel y a sangre (sin márgenes blancos).</li>
+  <li><b>Exportar PNG</b>: imagen de alta resolución para Instagram, WhatsApp o la web.</li>
+  <li><b>Exportar SVG</b>: cartel <b>editable</b> para seguir retocándolo en un programa de diseño como <a href="https://getartcraft.com/apps/vectorcraft">Vectorcraft</a>, Inkscape o Illustrator. Lo ves explicado abajo.</li>
+  <li><b>Imprimir</b>: lo manda directamente a la impresora. En el diálogo de impresión elige el tamaño de papel correcto y «sin márgenes» o «escala 100 %» si tu impresora lo permite.</li>
+</ul>
+<div class="tip">Antes de imprimir muchas copias, imprime una en A4 para revisar faltas y fechas: el diseño es idéntico en cualquier tamaño.</div>
+
+<h2 id="escritorio">Acceso directo en el escritorio con el icono del club</h2>
+<p><img src="assets/icono/icono-avalon.png" alt="Icono: dado de veinte caras blanco con una A roja sobre fondo rojo" width="96" height="96" style="float:right;margin:0 0 10px 16px"> El programa trae su propio icono (un d20 con la «A» de Avalon) en la carpeta <code>assets/icono</code>; en Windows también lo tienes a mano junto a <code>index.html</code> como <code>icono-avalon.ico</code>.</p>
+<div class="tip">Primero deja la carpeta <code>cartel-avalon</code> en su sitio definitivo (por ejemplo, en Documentos). Si la mueves después, el acceso directo dejará de funcionar.</div>
+<h3>Windows</h3>
+<ol class="steps">
+  <li>Haz clic derecho sobre <code>index.html</code> → <b>Enviar a</b> → <b>Escritorio (crear acceso directo)</b>. En Windows 11, primero pulsa «Mostrar más opciones».</li>
+  <li>En el escritorio, clic derecho sobre el acceso directo → <b>Propiedades</b>.</li>
+  <li>En la pestaña «Acceso directo», pulsa <b>Cambiar icono…</b> → <b>Examinar…</b> y elige <code>icono-avalon.ico</code> (está en la carpeta del programa).</li>
+  <li>Pulsa <b>Aceptar</b> dos veces. Si quieres, cámbiale el nombre a «Carteles Avalon» con <kbd>F2</kbd>.</li>
+</ol>
+<h3>Mac</h3>
+<ol class="steps">
+  <li>Haz clic derecho sobre <code>index.html</code> → <b>Crear alias</b> y arrastra el alias al escritorio.</li>
+  <li>Abre <code>assets/icono/icono-avalon.png</code> con Vista Previa y pulsa <kbd>⌘</kbd>+<kbd>A</kbd> y luego <kbd>⌘</kbd>+<kbd>C</kbd> para copiar la imagen.</li>
+  <li>Selecciona el alias y pulsa <kbd>⌘</kbd>+<kbd>I</kbd> (Obtener información).</li>
+  <li>Haz clic en el icono pequeño de arriba a la izquierda de esa ventana y pulsa <kbd>⌘</kbd>+<kbd>V</kbd>.</li>
+</ol>
+<p>El navegador también muestra el icono en la pestaña del programa.</p>
+
+<h2 id="svg">Editar el cartel en Vectorcraft, Inkscape o Illustrator (SVG)</h2>
+<p>«Exportar SVG» crea un archivo <code>.svg</code> con el tamaño real del papel elegido, en el que:</p>
+<ul>
+  <li>Los <b>textos son textos de verdad</b>: puedes cambiar las palabras, la fuente, el tamaño y el color en el otro programa.</li>
+  <li>El <b>logo, las formas y los códigos QR son vectores</b>: se pueden ampliar sin perder calidad y cambiar de color.</li>
+  <li>Las <b>imágenes</b> van incrustadas dentro del archivo.</li>
+  <li>El <b>fondo temático</b> va como imagen (con el oscurecido, la viñeta y el tinte ya aplicados), en una capa «Fondo» separada de la capa «Elementos».</li>
+</ul>
+<p>En Vectorcraft: abre o importa el archivo <code>.svg</code> desde su menú de archivo.</p>
+<div class="tip"><b>Tipografías</b>: el SVG lleva las fuentes incrustadas, y los programas que funcionan en el navegador (como Vectorcraft) suelen usarlas directamente. Los programas de escritorio (Inkscape, Illustrator) usan las fuentes <b>instaladas en el ordenador</b>. Si ves los textos con otra letra, instala las fuentes del cartel: están en <code>assets/fonts</code> (Splash, Cinzel, Oswald…) y en tu carpeta <code>fuentes</code>. En Windows, clic derecho sobre el archivo → «Instalar»; en Mac, doble clic → «Instalar».</div>
+<p>Algunos detalles pueden verse un poco distintos según el programa: las sombras y los bordes difuminados son filtros SVG que no todos los programas interpretan igual, y el contorno de los textos se dibuja por detrás de la letra (en programas que no lo admiten queda por encima).</p>
+
+<h2 id="atajos">Atajos de teclado</h2>
+<div class="scroll"><table>
+  <tr><th>Tecla</th><th>Acción</th></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Deshacer / rehacer</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Guardar diseño</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplicar el elemento seleccionado</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Pegar una imagen copiada</td></tr>
+  <tr><td><kbd>Supr</kbd></td><td>Borrar el elemento seleccionado</td></tr>
+  <tr><td>Flechas</td><td>Mover 1 mm (con <kbd>Mayús</kbd>, 5 mm)</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Quitar la selección</td></tr>
+  <tr><td><kbd>Ctrl</kbd> + rueda · <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd></td><td>Acercar / alejar</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>0</kbd></td><td>Ajustar el cartel a la pantalla</td></tr>
+  <tr><td><kbd>Espacio</kbd> + arrastrar</td><td>Desplazar el cartel ampliado</td></tr>
+</table></div>
+
+<h2 id="problemas">Si algo no va</h2>
+<h3>Al abrir sale un cartel antiguo</h3>
+<p>Es el guardado automático. Pulsa «Nuevo» dos veces para empezar uno nuevo con los textos por defecto (dirección, Instagram…).</p>
+<h3>Aviso «Las imágenes son grandes»</h3>
+<p>El navegador no tiene espacio para guardar automáticamente fotos muy grandes. Usa «Guardar» para no perderlas al cerrar.</p>
+<h3>El QR no se lee</h3>
+<p>Hazlo más grande, comprueba que el QR es oscuro sobre fondo claro y que no tiene nada encima.</p>
+<h3>No puedo seleccionar un elemento que está debajo de otro</h3>
+<p>Selecciónalo en la lista «Elementos» del panel derecho, o pasa el de encima hacia atrás con «▼ Detrás».</p>
+
+<p style="margin-top:40px"><a class="btn" href="index.html">Volver al editor</a></p>
+</main>
+<footer>Carteles Club Avalon · Tipografías libres (OFL) de Google Fonts y Splash · Código QR: QR Code Generator de Kazuhiko Arase (MIT)</footer>
+</body>
+</html>

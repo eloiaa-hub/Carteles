@@ -1,0 +1,11 @@
+CARPETA DE FUENTES
+==================
+1. Copia aquí tus fuentes (.ttf, .otf, .woff o .woff2).
+2. Windows: doble clic en «actualizar-fuentes.bat».
+   Mac: doble clic en «actualizar-fuentes.command» (la primera vez:
+   clic derecho > Abrir, porque macOS avisa de los programas descargados).
+3. Recarga el editor (F5). Las fuentes salen en «Tipografía», en el grupo
+   «Carpeta fuentes», y estarán siempre disponibles.
+
+Para quitar una fuente: bórrala de esta carpeta y repite el paso 2.
+El nombre que verás en el editor es el del archivo (sin la extensión).

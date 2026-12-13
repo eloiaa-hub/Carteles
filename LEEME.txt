@@ -1,0 +1,83 @@
+CARTELES CLUB AVALON — Generador de carteles (A3, A2, A4, A5, A6)
+================================================
+
+CÓMO USARLO
+  Manual completo con capturas: abre «manual.html» (o el botón «? Manual»).
+  Abre «index.html» con doble clic (Chrome, Edge o Firefox). No necesita
+  internet ni instalar nada. Las tipografías y el logo ya van dentro.
+
+PÁGINA
+  · Tamaño: A3 (principal), A2, A4, A5 o A6. Todos tienen la misma
+    proporción, así que el mismo diseño sirve para cualquier tamaño: al
+    cambiarlo solo cambia el tamaño real al exportar. Los tamaños de letra
+    (pt) y medidas (mm) del panel se muestran en el tamaño real elegido.
+  · Vertical u horizontal. Al cambiar, el logo, título, fechas, etc.
+    se recolocan solos según la plantilla elegida.
+  · Plantillas: «Clásico», «Título abajo» y «Banda central».
+
+FONDO
+  · Temático: 9 fondos generados por el programa (Reino de fantasía, Dados de
+    rol, Juegos de mesa, Wargames, Mapa antiguo, Bosque encantado, Mazmorra,
+    Rojo Avalon y Degradado). «Otra variante» crea una versión distinta;
+    pulsar otra vez sobre el tema activo también cambia la variante.
+  · Imagen propia: carga cualquier foto o ilustración (o arrástrala encima).
+  · ✨ IA: escribe una descripción (o elige una sugerencia) y genera un fondo
+    con Pollinations.ai o AI Horde (gratis, sin registro, necesitan internet;
+    AI Horde tiene cola y puede tardar unos minutos). «Otra variante» da otra
+    imagen. La imagen se guarda dentro del diseño.
+  · Oscurecer, viñeta y tinte de color ayudan a que el texto se lea bien.
+
+ELEMENTOS
+  · Texto, Imagen, Logo Avalon (cambia de color: rojo, blanco, negro, dorado)
+    Cinta/recuadro (texto con fondo de color, p. ej. «¡ENTRADA LIBRE!») y
+    QR «Cómo llegar» (ubicación del club en Google Maps) y QR Instagram
+    (@asociacionclubavalon). El enlace del QR se puede cambiar; también hay
+    un botón «Web» para clubavalon.es.
+  · El texto «clubavalon.es» ya está preparado al pie, pero oculto mientras
+    la web esté en mantenimiento: actívalo con el ojo 👁 en «Elementos». Déjalo de 25 mm o más (tamaño real) para que se lea bien.
+  · Formas: rectángulo (esquinas redondeadas), círculo, estrella, hexágono,
+    triángulo y rombo, con relleno, borde, opacidad y bordes difuminados.
+  · Giro de cualquier elemento: asa superior, deslizador «Giro» o botones
+    ⟲ 15° / 0° / 15° ⟳.
+  · Arrastra para mover (se imanta al centro). Asa de la esquina = escalar,
+    asa lateral = ancho de la caja de texto, asa superior = girar
+    (Mayús para girar de 15 en 15).
+  · Doble clic en un texto para editarlo. Supr borra, flechas mueven
+    (Mayús = 5 mm), Ctrl+D duplica, Ctrl+Z / Ctrl+Y deshacer / rehacer.
+  · También puedes pegar (Ctrl+V) una imagen copiada.
+  · Zoom: barra bajo el cartel, Ctrl + rueda, Ctrl +/- y Ctrl+0 (ajustar).
+    Con el cartel ampliado, Espacio + arrastrar para desplazarte.
+
+ICONO PARA EL ESCRITORIO
+  Windows: clic derecho en index.html > Enviar a > Escritorio (crear acceso
+  directo). Luego clic derecho en el acceso directo > Propiedades > Cambiar
+  icono > Examinar y elige «icono-avalon.ico» (está junto a index.html).
+  Mac: crea un alias de index.html, copia assets/icono/icono-avalon.png en
+  Vista Previa (Cmd+A, Cmd+C), Cmd+I sobre el alias, clic en el icono de
+  arriba a la izquierda y Cmd+V. Más detalle en el manual.
+
+GUARDAR Y EXPORTAR
+  · El último cartel se recupera solo al volver a abrir el programa.
+  · «Guardar» descarga un archivo .avalon.json para editarlo más adelante
+    con «Abrir» (incluye las imágenes).
+  · «Exportar PNG» y «Exportar PDF» generan el cartel al tamaño elegido,
+    listo para imprenta: 300 ppp hasta A4, unos 285 ppp en A3 y 200 ppp
+    en A2 (de sobra para un cartel que se mira de lejos). «Imprimir» lo manda directamente a la impresora.
+  · «Exportar SVG»: cartel editable para Vectorcraft, Inkscape o Illustrator
+    (textos editables; logo, formas y QR en vectores; fondo como imagen).
+    En programas de escritorio instala antes las fuentes de assets/fonts.
+
+FUENTES PROPIAS
+  · Copia .ttf/.otf/.woff en la carpeta «fuentes», haz doble clic en
+    fuentes/actualizar-fuentes.bat (Windows) o actualizar-fuentes.command
+    (Mac) y recarga el editor (F5). Ver fuentes/LEEME-FUENTES.txt.
+  · O el botón «＋ Fuente» junto a «Tipografía» (se recuerda en el navegador).
+  · Al guardar el cartel, sus fuentes van dentro del archivo .avalon.json.
+
+TIPOGRAFÍAS
+  Splash (la del club) y fuentes libres de Google Fonts con licencia OFL
+  (Cinzel, Cinzel Decorative, MedievalSharp, Uncial Antiqua, Pirata One,
+  Oswald). Ver assets/fonts/.
+
+CÓDIGO QR
+  Generado con «QR Code Generator» de Kazuhiko Arase (licencia MIT), js/qrcode.js.

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carteles Club Avalon</title>
+<meta name="claude:search" content="Editor de carteles (A3, A4, A2, A5 o A6) para el Club Avalon de Castellón. Eliges un fondo temático de rol, dados, juegos de mesa o wargames (o subes una imagen), escribes título y fechas, añades textos, formas, logos, imágenes y códigos QR que se mueven y giran con el ratón y exportas en PNG o PDF listo para imprimir.">
+<link rel="icon" type="image/png" href="assets/icono/favicon.png">
+<script src="js/fonts.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">⚔</span> Carteles <b>Club Avalon</b></div>
+  <div class="actions">
+    <button id="btnNew" title="Empezar un cartel nuevo">Nuevo</button>
+    <button id="btnOpen" title="Abrir un diseño guardado (.avalon.json)">Abrir</button>
+    <button id="btnSave" title="Guardar el diseño para editarlo después">Guardar</button>
+    <span class="sep"></span>
+    <button id="btnUndo" title="Deshacer (Ctrl+Z)">↶</button>
+    <button id="btnRedo" title="Rehacer (Ctrl+Y)">↷</button>
+    <span class="sep"></span>
+    <button id="btnPng" class="primary">Exportar PNG</button>
+    <button id="btnPdf" class="primary">Exportar PDF</button>
+    <button id="btnSvg" class="primary" title="SVG con textos editables para Vectorcraft, Inkscape o Illustrator">Exportar SVG</button>
+    <button id="btnPrint">Imprimir</button>
+    <a class="linkbtn" href="manual.html" target="_blank" title="Manual de uso">? Manual</a>
+  </div>
+  <input type="file" id="fileOpen" accept=".json,application/json" hidden>
+</header>
+
+<main class="layout">
+  <!-- Panel izquierdo: página y fondo -->
+  <aside class="panel left">
+    <section>
+      <h3>Página</h3>
+      <label class="lbl">Tamaño de papel</label>
+      <select id="paperSel">
+        <option value="A2">A2 · 420 × 594 mm</option>
+        <option value="A3">A3 · 297 × 420 mm (principal)</option>
+        <option value="A4">A4 · 210 × 297 mm</option>
+        <option value="A5">A5 · 148 × 210 mm</option>
+        <option value="A6">A6 · 105 × 148 mm</option>
+      </select>
+      <div class="row seg" id="orientSeg">
+        <button data-o="portrait" class="on">▯ Vertical</button>
+        <button data-o="landscape">▭ Horizontal</button>
+      </div>
+      <label class="lbl">Plantilla de colocación</label>
+      <div class="row">
+        <select id="layoutSel">
+          <option value="clasico">Clásico (logo arriba)</option>
+          <option value="inferior">Título abajo</option>
+          <option value="banda">Banda central</option>
+        </select>
+        <button id="btnApplyLayout" title="Recolocar los elementos principales">Aplicar</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Fondo</h3>
+      <div class="row seg" id="bgModeSeg">
+        <button data-m="theme" class="on">Temático</button>
+        <button data-m="image">Imagen propia</button>
+        <button data-m="ai" title="Generar una imagen con inteligencia artificial (Pollinations)">✨ IA</button>
+      </div>
+      <div id="bgThemeBox">
+        <div class="thumbs" id="themeThumbs"></div>
+        <div class="row">
+          <button id="btnVariant" class="wide">🎲 Otra variante</button>
+        </div>
+        <div id="gradColors" class="row hidden">
+          <label>Color 1 <input type="color" id="gc1" value="#3a0a08"></label>
+          <label>Color 2 <input type="color" id="gc2" value="#0b0b10"></label>
+        </div>
+      </div>
+      <div id="bgAiBox" class="hidden">
+        <label class="lbl">Servicio de IA</label>
+        <select id="aiProvider">
+          <option value="pollinations">Pollinations (rápido)</option>
+          <option value="horde">AI Horde (comunidad, con cola)</option>
+        </select>
+        <p class="hint" id="aiProvHint"></p>
+        <label class="lbl">Describe la imagen de fondo</label>
+        <textarea id="aiPrompt" rows="3" placeholder="Por ejemplo: castillo de fantasía sobre un acantilado al atardecer, con un dragón volando"></textarea>
+        <div class="chips" id="aiChips"></div>
+        <div class="row checks"><label><input type="checkbox" id="aiNoText" checked> Sin letras en la imagen</label></div>
+        <div class="grid2">
+          <button id="aiGen" class="primary">✨ Generar</button>
+          <button id="aiVar" title="Misma descripción, otra imagen">🎲 Otra variante</button>
+        </div>
+        <p class="hint" id="aiStatus">Necesita conexión a internet.</p>
+        <details>
+          <summary>Clave del servicio (opcional)</summary>
+          <div id="aiKeyPollBox">
+            <p class="hint">Sin clave, Pollinations limita las peticiones y a veces responde «servicio saturado». Con una clave gratuita de <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> funciona mejor. Se guarda solo en este navegador.</p>
+            <input type="text" id="aiKey" placeholder="Clave de Pollinations (sk_… o pk_…)" spellcheck="false" autocomplete="off">
+          </div>
+          <div id="aiKeyHordeBox" class="hidden">
+            <p class="hint">Sin clave se usa el modo anónimo (cola más lenta e imágenes de 640 px). Con una clave gratuita de <a href="https://aihorde.net/register" target="_blank" rel="noopener">aihorde.net/register</a> tienes más prioridad e imágenes de 1024 px. Se guarda solo en este navegador.</p>
+            <input type="text" id="aiKeyHorde" placeholder="Clave de AI Horde" spellcheck="false" autocomplete="off">
+          </div>
+        </details>
+      </div>
+      <div id="bgImageBox" class="hidden">
+        <div id="bgFileBox">
+        <button id="btnBgImg" class="wide">📁 Elegir imagen de fondo…</button>
+        <input type="file" id="fileBg" accept="image/*" hidden>
+        <p class="hint">También puedes arrastrar una imagen sobre el cartel mientras está activa esta pestaña.</p>
+        </div>
+        <label class="lbl">Ajuste</label>
+        <select id="bgFit">
+          <option value="cover">Rellenar (recorta)</option>
+          <option value="contain">Encajar entera</option>
+          <option value="stretch">Estirar</option>
+        </select>
+        <label class="lbl">Desenfoque <span id="bgBlurV"></span></label>
+        <input type="range" id="bgBlur" min="0" max="20" step="1" value="0">
+      </div>
+      <label class="lbl">Oscurecer <span id="bgDarkV"></span></label>
+      <input type="range" id="bgDark" min="0" max="0.85" step="0.01" value="0.15">
+      <label class="lbl">Viñeta (bordes oscuros) <span id="bgVigV"></span></label>
+      <input type="range" id="bgVig" min="0" max="1" step="0.01" value="0.3">
+      <label class="lbl">Tinte de color</label>
+      <div class="row">
+        <input type="color" id="bgTint" value="#af1b11">
+        <input type="range" id="bgTintA" min="0" max="0.8" step="0.01" value="0">
+      </div>
+    </section>
+  </aside>
+
+  <!-- Centro: el cartel -->
+  <section class="stage" id="stage">
+    <div class="scroller" id="scroller">
+    <div class="poster-wrap" id="posterWrap">
+      <canvas id="poster"></canvas>
+      <div id="guideV" class="guide v hidden"></div>
+      <div id="guideH" class="guide h hidden"></div>
+      <div id="selBox" class="sel hidden">
+        <div class="h-rot" data-h="rot" title="Girar"></div>
+        <div class="h-w" data-h="w" title="Ancho"></div>
+        <div class="h-h" data-h="h" title="Alto"></div>
+        <div class="h-se" data-h="scale" title="Escalar"></div>
+      </div>
+    </div>
+    </div>
+    <div class="stage-bar">
+      <div class="zoom">
+        <button id="zOut" title="Alejar (Ctrl + −)">−</button>
+        <button id="zPct" title="Volver a ajustar a la pantalla">100 %</button>
+        <button id="zIn" title="Acercar (Ctrl + +)">+</button>
+        <button id="zFit" title="Ajustar a la pantalla (Ctrl + 0)">⤢ Ajustar</button>
+      </div>
+      <div class="stage-hint">Arrastra para mover · Doble clic edita un texto · Ctrl + rueda: zoom · Espacio + arrastrar: desplazar</div>
+    </div>
+  </section>
+
+  <!-- Panel derecho: elementos -->
+  <aside class="panel right">
+    <section>
+      <h3>Añadir</h3>
+      <div class="grid2">
+        <button id="addText">✎ Texto</button>
+        <button id="addImage">🖼 Imagen</button>
+        <button id="addLogo">🐉 Logo Avalon</button>
+        <button id="addBanner">▬ Cinta / recuadro</button>
+        <button id="addQr" title="Código QR con la ubicación del club en Google Maps">▦ QR Cómo llegar</button>
+        <button id="addQrIg" title="Código QR al Instagram del club">▦ QR Instagram</button>
+      </div>
+      <input type="file" id="fileImg" accept="image/*" hidden multiple>
+      <label class="lbl">Formas</label>
+      <div class="shapes" id="shapeBtns">
+        <button data-s="rect" title="Rectángulo (esquinas redondeables)">▬</button>
+        <button data-s="ellipse" title="Círculo / elipse">●</button>
+        <button data-s="star" title="Estrella">★</button>
+        <button data-s="hexagon" title="Hexágono">⬢</button>
+        <button data-s="triangle" title="Triángulo">▲</button>
+        <button data-s="diamond" title="Rombo">◆</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Elementos</h3>
+      <ul id="layers" class="layers"></ul>
+    </section>
+
+    <section id="props" class="hidden">
+      <h3 id="propsTitle">Propiedades</h3>
+
+      <div id="pText">
+        <label class="lbl">Texto</label>
+        <textarea id="tText" rows="3"></textarea>
+        <label class="lbl">Tipografía</label>
+        <div class="row">
+          <select id="tFont"></select>
+          <button id="btnAddFont" title="Añadir una fuente propia (.ttf, .otf, .woff, .woff2)">＋ Fuente</button>
+        </div>
+        <input type="file" id="fileFont" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden multiple>
+        <div class="row">
+          <label class="grow">Tamaño (pt)<input type="number" id="tSize" min="4" max="400" step="1"></label>
+          <label>Color <input type="color" id="tColor"></label>
+        </div>
+        <div class="row seg small" id="tAlign">
+          <button data-a="left">⯇</button><button data-a="center">≡</button><button data-a="right">⯈</button>
+        </div>
+        <div class="row checks">
+          <label><input type="checkbox" id="tBold"> Negrita</label>
+          <label><input type="checkbox" id="tItalic"> Cursiva</label>
+          <label><input type="checkbox" id="tUpper"> MAYÚSC.</label>
+        </div>
+        <label class="lbl">Interlineado <span id="tLineV"></span></label>
+        <input type="range" id="tLine" min="0.8" max="2" step="0.05">
+        <label class="lbl">Espaciado letras <span id="tSpacingV"></span></label>
+        <input type="range" id="tSpacing" min="-0.05" max="0.5" step="0.01">
+        <details>
+          <summary>Contorno y sombra</summary>
+          <div class="row">
+            <label>Contorno <input type="color" id="tStroke"></label>
+            <input type="range" id="tStrokeW" min="0" max="6" step="0.1" title="Grosor del contorno (pt)">
+          </div>
+          <label class="lbl">Sombra <span id="tShadowV"></span></label>
+          <input type="range" id="tShadow" min="0" max="1" step="0.05">
+        </details>
+        <details>
+          <summary>Recuadro de fondo</summary>
+          <div class="row">
+            <label>Color <input type="color" id="tBox"></label>
+            <input type="range" id="tBoxA" min="0" max="1" step="0.01" title="Opacidad del recuadro">
+          </div>
+          <div class="row">
+            <label class="grow">Margen (mm)<input type="number" id="tBoxPad" min="0" max="40" step="0.5"></label>
+            <label class="grow">Esquinas (mm)<input type="number" id="tBoxRad" min="0" max="40" step="0.5"></label>
+          </div>
+          <div class="row">
+            <label>Borde <input type="color" id="tBoxBorder"></label>
+            <input type="range" id="tBoxBorderW" min="0" max="5" step="0.1" title="Grosor del borde (pt)">
+          </div>
+        </details>
+      </div>
+
+      <div id="pShape">
+        <div class="row">
+          <label class="grow">Forma
+            <select id="sShape">
+              <option value="rect">Rectángulo</option>
+              <option value="ellipse">Círculo / elipse</option>
+              <option value="star">Estrella</option>
+              <option value="polygon">Polígono</option>
+            </select>
+          </label>
+          <label class="grow" id="sSidesBox">Lados / puntas<input type="number" id="sSides" min="3" max="16" step="1"></label>
+        </div>
+        <div id="sInnerBox">
+          <label class="lbl">Profundidad de las puntas <span id="sInnerV"></span></label>
+          <input type="range" id="sInner" min="0.15" max="0.9" step="0.01">
+        </div>
+        <div class="row">
+          <label>Relleno <input type="color" id="sFill"></label>
+          <label><input type="checkbox" id="sNoFill"> Sin relleno (solo borde)</label>
+        </div>
+        <label class="lbl">Difuminar bordes <span id="sFeatherV"></span></label>
+        <input type="range" id="sFeather" min="0" max="40" step="0.5">
+      </div>
+
+      <div id="pImage">
+        <div id="qrBox">
+          <label class="lbl">Enlace del código QR</label>
+          <input type="text" id="qUrl" spellcheck="false">
+          <div class="grid2">
+            <button id="qMap">📍 Ubicación</button>
+            <button id="qIg">Instagram</button>
+            <button id="qWeb" title="clubavalon.es (en mantenimiento)">🌐 Web</button>
+          </div>
+          <div class="row">
+            <label>Color <input type="color" id="qColor"></label>
+            <label>Fondo <input type="color" id="qBg"></label>
+          </div>
+          <p class="hint">Se lee con la cámara del móvil y abre el enlace. Déjalo de al menos 25 mm de ancho para que se lea bien impreso.</p>
+        </div>
+        <div class="row" id="logoColorRow">
+          <label class="lbl">Color del logo</label>
+          <div class="swatches" id="logoSwatches"></div>
+          <input type="color" id="logoColor">
+        </div>
+        <button id="btnReplaceImg" class="wide">Cambiar imagen…</button>
+        <input type="file" id="fileReplace" accept="image/*" hidden>
+        <label class="lbl">Opacidad <span id="iOpV"></span></label>
+        <input type="range" id="iOp" min="0.05" max="1" step="0.01">
+        <label class="lbl">Sombra <span id="iShadowV"></span></label>
+        <input type="range" id="iShadow" min="0" max="1" step="0.05">
+        <div class="row" id="iRadRow">
+          <label class="grow" id="iRadBox">Esquinas (mm)<input type="number" id="iRad" min="0" max="100" step="0.5"></label>
+          <label class="grow">Borde (pt)<input type="number" id="iBorderW" min="0" max="20" step="0.5"></label>
+          <label>Color <input type="color" id="iBorder"></label>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="grow">Ancho (mm)<input type="number" id="eW" min="1" max="1200" step="1"></label>
+        <label class="grow" id="eHBox">Alto (mm)<input type="number" id="eH" min="1" max="1200" step="1"></label>
+      </div>
+      <label class="lbl">Giro <span id="eRotV"></span></label>
+      <div class="row">
+        <input type="range" id="eRotR" min="-180" max="180" step="1">
+        <input type="number" id="eRot" min="-180" max="180" step="1" style="width:70px">
+      </div>
+      <div class="row seg small" id="rotBtns">
+        <button data-r="-15" title="Girar 15° a la izquierda">⟲ 15°</button>
+        <button data-r="0" title="Sin giro">0°</button>
+        <button data-r="15" title="Girar 15° a la derecha">15° ⟳</button>
+      </div>
+      <div class="grid2">
+        <button id="btnCenterH">↔ Centrar</button>
+        <button id="btnDup">⧉ Duplicar</button>
+        <button id="btnUp">▲ Delante</button>
+        <button id="btnDown">▼ Detrás</button>
+      </div>
+      <button id="btnDel" class="danger wide">🗑 Eliminar elemento</button>
+    </section>
+  </aside>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<div id="busy" class="busy hidden"><div>Generando…</div><button id="busyCancel" class="hidden">Cancelar</button></div>
+<iframe id="printFrame" title="impresión" class="print-frame"></iframe>
+
+<script src="js/logo.js"></script>
+<script src="js/backgrounds.js"></script>
+<script src="fuentes/fuentes.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/svg-export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
